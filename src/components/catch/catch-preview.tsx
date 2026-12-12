@@ -13,7 +13,8 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { AnimatePresence, animate, cubicBezier, motion, useMotionValue, usePresence, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { products, type Product } from "@/data/products";
+import { products as baseProducts, type Product } from "@/data/products";
+import { useLp, useProducts, useT } from "@/i18n/lang";
 import { useBackToClose } from "@/hooks/nav";
 import { useLenis } from "@/components/providers/smooth-scroll-provider";
 
@@ -66,6 +67,7 @@ export function CatchPreviewProvider({ children }: { children: ReactNode }) {
     else lenis?.start();
   }, [active, lenis]);
 
+  const products = useProducts();
   const product = products.find((p) => p.slug === active) ?? null;
 
   return (
@@ -373,6 +375,11 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
     },
   };
 
+  const products = useProducts();
+  const t = useT();
+  const lp = useLp();
+  // the enquiry form always receives the English name, so the export team can read it
+  const enName = baseProducts.find((b) => b.slug === p.slug)?.name ?? p.name;
   const more = products.filter((m) => m.category === p.category && m.slug !== p.slug).slice(0, 6);
   const plateShadow = "0 18px 30px -10px rgba(10,61,92,0.4)";
 
@@ -418,7 +425,7 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
             type="button"
             data-close
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close", "关闭")}
             style={{ opacity: 0 }}
             className="btn-icon absolute right-4 top-4 h-11 w-11 rounded-full"
           >
@@ -434,7 +441,7 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
             <p className="mt-1.5 text-[15px] italic text-muted">{p.scientific}</p>
             <p className="mt-4 max-w-[60ch] text-[16px] text-deep">{p.description}</p>
 
-            <h3 className="mt-6 text-sm font-semibold text-harbour">Available as</h3>
+            <h3 className="mt-6 text-sm font-semibold text-harbour">{t("Available as", "可供规格")}</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
               {p.forms.map((f) => (
                 <li key={f} className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-deep shadow-[inset_0_0_0_1px_rgba(10,61,92,0.14)]">
@@ -444,15 +451,15 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
             </ul>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to={`/contact?product=${encodeURIComponent(p.name)}`} onClick={onClose} className="inline-flex h-12 items-center btn btn-primary px-7">
-                Ask about {p.name}
+              <Link to={lp(`/contact?product=${encodeURIComponent(enName)}`)} onClick={onClose} className="inline-flex h-12 items-center btn btn-primary px-7">
+                {t(`Ask about ${p.name}`, `询价：${p.name}`)}
               </Link>
             </div>
 
             {more.length > 0 && (
               <section aria-labelledby="more-like-this" className="mt-9 border-t border-rule pt-6">
                 <h3 id="more-like-this" className="headline text-[26px] text-deep">
-                  More like this
+                  {t("More like this", "同类产品")}
                 </h3>
                 <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
                   {more.map((m) => (

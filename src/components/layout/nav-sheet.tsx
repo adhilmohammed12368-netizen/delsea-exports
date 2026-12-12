@@ -3,11 +3,15 @@ import { Drawer } from "vaul";
 import { useBackToClose } from "@/hooks/nav";
 import { useLenis } from "@/components/providers/smooth-scroll-provider";
 import { site } from "@/data/site";
-import { NAV, NavItem } from "./nav-item";
+import { useNav, NavItem } from "./nav-item";
+import { LangSwitch } from "./lang-switch";
+import { useT } from "@/i18n/lang";
 
 /** Phone menu: a bottom sheet in thumb reach. Swipe down, Esc or Back closes it. */
 export function NavSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const lenis = useLenis();
+  const nav = useNav(true);
+  const t = useT();
   useBackToClose(open, () => onOpenChange(false));
   useEffect(() => {
     if (open) lenis?.stop();
@@ -24,9 +28,9 @@ export function NavSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
           className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-white px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
         >
           <Drawer.Handle className="mx-auto mb-3 !bg-rule" />
-          <Drawer.Title className="sr-only">Menu</Drawer.Title>
-          <nav aria-label="Main" className="grid gap-0.5">
-            {[{ to: "/", label: "Home" }, ...NAV].map((i, n) => (
+          <Drawer.Title className="sr-only">{t("Menu", "菜单")}</Drawer.Title>
+          <nav aria-label={t("Main", "主导航")} className="grid gap-0.5">
+            {nav.map((i, n) => (
               <Drawer.Close asChild key={i.to}>
                 <NavItem
                   to={i.to}
@@ -38,9 +42,12 @@ export function NavSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
               </Drawer.Close>
             ))}
           </nav>
-          <p style={{ "--i": 6 } as React.CSSProperties} className="sheet-item mt-3 border-t border-rule px-4 pt-4 text-sm text-muted">
-            {site.city}, {site.state}. Exporting since {site.established}.
-          </p>
+          <div style={{ "--i": 6 } as React.CSSProperties} className="sheet-item mt-3 flex items-center justify-between gap-3 border-t border-rule pt-2 pl-4">
+            <p className="text-sm text-muted">
+              {t(`${site.city}, ${site.state}. Exporting since ${site.established}.`, `印度喀拉拉邦高知，${site.established} 年起从事出口。`)}
+            </p>
+            <LangSwitch className="shrink-0" />
+          </div>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

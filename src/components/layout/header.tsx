@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useScrollDirection } from "@/hooks/nav";
 import { Logo } from "./logo";
-import { NAV, NavItem } from "./nav-item";
+import { useNav, NavItem } from "./nav-item";
+import { LangSwitch } from "./lang-switch";
+import { useLp, useT } from "@/i18n/lang";
 
 type TitleState = { title: string | null; set: (t: string | null) => void };
 const TitleCtx = createContext<TitleState>({ title: null, set: () => {} });
@@ -48,6 +50,9 @@ export function Header({ pinned }: { pinned: boolean }) {
   const hidden = useScrollDirection() && !pinned;
   const reduce = useReducedMotion();
   const { title } = useContext(TitleCtx);
+  const nav = useNav();
+  const lp = useLp();
+  const tr = useT();
   const t = { duration: reduce ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] as const };
 
   return (
@@ -58,7 +63,7 @@ export function Header({ pinned }: { pinned: boolean }) {
       className="fixed inset-x-2.5 top-[calc(env(safe-area-inset-top)+10px)] z-40 mx-auto flex max-w-[1240px] items-center justify-between gap-4 rounded-[18px] bg-white/88 py-2 pl-3.5 pr-2 shadow-[0_6px_24px_-14px_rgba(10,61,92,0.35)] backdrop-blur-xl md:pr-2.5"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <NavItem to="/" aria-label="Delsea Exports, home" className="shrink-0 rounded-lg">
+        <NavItem to={lp("/")} aria-label={tr("Delsea Exports, home", "Delsea Exports 首页")} className="shrink-0 rounded-lg">
           <Logo />
         </NavItem>
         <AnimatePresence>
@@ -78,8 +83,10 @@ export function Header({ pinned }: { pinned: boolean }) {
         </AnimatePresence>
       </div>
 
-      <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-        {NAV.map((i) => (
+      <LangSwitch className="shrink-0 md:hidden" />
+
+      <nav aria-label={tr("Main", "主导航")} className="hidden items-center gap-1 md:flex">
+        {nav.map((i) => (
           <NavItem
             key={i.to}
             to={i.to}
@@ -88,11 +95,12 @@ export function Header({ pinned }: { pinned: boolean }) {
             {i.label}
           </NavItem>
         ))}
+        <LangSwitch className="ml-1" />
         <Link
-          to="/contact"
-          className="ml-2 inline-flex h-11 items-center btn btn-primary px-6 text-[15px]"
+          to={lp("/contact")}
+          className="ml-1 inline-flex h-11 items-center btn btn-primary px-6 text-[15px]"
         >
-          Get a quote
+          {tr("Get a quote", "获取报价")}
         </Link>
       </nav>
     </motion.header>

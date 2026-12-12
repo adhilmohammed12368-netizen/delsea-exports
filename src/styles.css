@@ -295,3 +295,23 @@ details.spec[open] .spec-body > *:nth-child(2) { animation-delay: 80ms; }
 .cold-swap { animation: cold-swap 0.5s var(--ease-out) both; }
 @keyframes cold-swap { from { opacity: 0; translate: 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .cold-swap { animation: none; } }
+
+/*
+ * Chinese (/zh). Big Shoulders and Archivo have no Chinese glyphs, so Chinese
+ * falls back to the visitor's own system font (PingFang on Apple, YaHei on
+ * Windows, Noto/Source Han on Android). No web font: Google Fonts is blocked in
+ * mainland China, and a full Chinese web font is several megabytes.
+ * Chinese characters are square and much wider than the condensed headline
+ * letters, so headlines are set smaller, a touch looser, and balanced.
+ */
+:lang(zh-CN), [lang="zh-CN"] {
+  --cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+}
+html:lang(zh-CN) body { font-family: "Archivo", var(--cjk); }
+:lang(zh-CN) .headline { font-family: "Big Shoulders Display", var(--cjk); font-weight: 800; line-height: 1.08; letter-spacing: 0.01em; text-wrap: balance; max-width: none; }
+:lang(zh-CN) .fish-name { font-family: "Archivo", var(--cjk); font-weight: 700; }
+:lang(zh-CN) .display-xl { font-size: clamp(2.7rem, 12vw, 6.4rem); }
+:lang(zh-CN) .display-lg { font-size: clamp(2.2rem, 9vw, 4.6rem); }
+:lang(zh-CN) .display-md { font-size: clamp(1.9rem, 7vw, 3.2rem); }
+:lang(zh-CN) .font-sans { font-family: "Archivo", var(--cjk); }
+button[lang="zh-CN"] { font-family: "Archivo", var(--cjk); }

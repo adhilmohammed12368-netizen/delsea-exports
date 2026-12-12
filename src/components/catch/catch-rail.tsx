@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/data/products";
 import { CatchCard } from "./catch-card";
+import { useT } from "@/i18n/lang";
 
 /** A Netflix-style row: title, "See all", arrows on desktop, swipeable cards. */
 export function CatchRail({ title, items, href }: { title: string; items: Product[]; href: string }) {
   const track = useRef<HTMLUListElement>(null);
+  const t = useT();
   const [edge, setEdge] = useState({ start: true, end: false });
   const onScroll = () => {
     const el = track.current;
@@ -23,12 +25,12 @@ export function CatchRail({ title, items, href }: { title: string; items: Produc
         </h3>
         <div className="flex items-center gap-2">
           <Link to={href} className="link-sweep mr-1 py-1 text-[15px] font-semibold text-cobalt">
-            See all
+            {t("See all", "查看全部")}
           </Link>
-          <button type="button" onClick={() => page(-1)} disabled={edge.start} aria-label={`Scroll ${title} left`} className="btn-icon hidden h-10 w-10 transition-opacity disabled:opacity-35 md:grid">
+          <button type="button" onClick={() => page(-1)} disabled={edge.start} aria-label={t(`Scroll ${title} left`, `${title}：向左滚动`)} className="btn-icon hidden h-10 w-10 transition-opacity disabled:opacity-35 md:grid">
             <ChevronLeft aria-hidden="true" className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => page(1)} disabled={edge.end} aria-label={`Scroll ${title} right`} className="btn-icon hidden h-10 w-10 transition-opacity disabled:opacity-35 md:grid">
+          <button type="button" onClick={() => page(1)} disabled={edge.end} aria-label={t(`Scroll ${title} right`, `${title}：向右滚动`)} className="btn-icon hidden h-10 w-10 transition-opacity disabled:opacity-35 md:grid">
             <ChevronRight aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>

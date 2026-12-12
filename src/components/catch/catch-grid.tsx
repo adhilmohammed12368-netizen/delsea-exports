@@ -1,24 +1,27 @@
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { products, type ProductCategory } from "@/data/products";
+import type { ProductCategory } from "@/data/products";
+import { useProducts, useT } from "@/i18n/lang";
 import { useUrlFilter } from "@/hooks/nav";
 import { CatchCard } from "./catch-card";
 
 export const CATS = [
-  { id: "fish", label: "Fish" },
-  { id: "shrimp", label: "Shrimp" },
-  { id: "cephalopod", label: "Squid & octopus" },
+  { id: "fish", label: "Fish", zh: "鱼类" },
+  { id: "shrimp", label: "Shrimp", zh: "虾类" },
+  { id: "cephalopod", label: "Squid & octopus", zh: "鱿鱼与章鱼" },
 ] as const;
 const IDS = CATS.map((c) => c.id) as readonly ProductCategory[];
 
 /** Products page: tabs (kept in the URL) over a grid of catch cards. */
 export function CatchGrid() {
   const [cat, setCat] = useUrlFilter<ProductCategory>("cat", "fish", IDS);
+  const products = useProducts();
+  const t = useT();
   const list = products.filter((p) => p.category === cat);
 
   return (
     <div>
-      <div role="group" aria-label="Product type" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <div role="group" aria-label={t("Product type", "产品类别")} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {CATS.map((c) => {
           const on = c.id === cat;
           const n = products.filter((p) => p.category === c.id).length;
@@ -38,7 +41,7 @@ export function CatchGrid() {
                 />
               )}
               <span className="relative">
-                {c.label} <span className={on ? "text-white/70" : "text-muted"}>{n}</span>
+                {t(c.label, c.zh)} <span className={on ? "text-white/70" : "text-muted"}>{n}</span>
               </span>
             </button>
           );

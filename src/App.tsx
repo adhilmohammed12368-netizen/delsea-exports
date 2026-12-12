@@ -11,16 +11,22 @@ const Certifications = lazy(() => import("@/pages/Certifications"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
+/** The same pages in English (/) and Chinese (/zh). */
+const pages = (base: string) => [
+  <Route key={`${base}-home`} path={base || "/"} element={<Home />} />,
+  <Route key={`${base}-about`} path={`${base}/about`} element={<About />} />,
+  <Route key={`${base}-products`} path={`${base}/products`} element={<Products />} />,
+  <Route key={`${base}-markets`} path={`${base}/markets`} element={<Markets />} />,
+  <Route key={`${base}-certs`} path={`${base}/certifications`} element={<Certifications />} />,
+  <Route key={`${base}-contact`} path={`${base}/contact`} element={<Contact />} />,
+];
+
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/markets" element={<Markets />} />
-        <Route path="/certifications" element={<Certifications />} />
-        <Route path="/contact" element={<Contact />} />
+        {pages("")}
+        {pages("/zh")}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

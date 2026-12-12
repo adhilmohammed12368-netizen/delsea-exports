@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { usePrefersReducedMotion } from "@/hooks/nav";
 import { Vallam } from "./vallam";
+import { useLp, useT } from "@/i18n/lang";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -48,6 +49,8 @@ const SEA_GRADIENT =
 
 export function BoatHero() {
   const reduced = usePrefersReducedMotion();
+  const t = useT();
+  const lp = useLp();
   const { W, H, sea, fish } = useSea();
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -147,19 +150,22 @@ export function BoatHero() {
           </div>
 
           <div ref={intro} className="wrap relative z-10 pt-[104px] md:pt-[140px]">
-            <p data-reveal className="text-[15px] font-medium text-harbour">Kochi, Kerala. Exporting since 2012.</p>
+            <p data-reveal className="text-[15px] font-medium text-harbour">{t("Kochi, Kerala. Exporting since 2012.", "印度喀拉拉邦高知，2012 年起从事出口。")}</p>
             <h1 data-reveal id="hero-title" className="headline display-xl mt-3 max-w-[9ch] text-deep md:max-w-[11ch]">
-              Fresh from the Arabian Sea
+              {t("Fresh from the Arabian Sea", "鲜自阿拉伯海")}
             </h1>
             <p data-reveal className="mt-4 max-w-[32ch] text-[17px] text-deep">
-              Frozen fish, shrimp and cephalopods for importers, distributors and kitchens in 29 countries.
+              {t(
+                "Frozen fish, shrimp and cephalopods for importers, distributors and kitchens in 29 countries.",
+                "为 29 个国家的进口商、分销商和餐饮厨房供应冷冻鱼类、虾类和头足类海产品。",
+              )}
             </p>
             <div data-reveal className="mt-6 hidden gap-3 md:flex">
-              <Link to="/contact" className="inline-flex h-12 items-center btn btn-primary px-7">
-                Get a quote
+              <Link to={lp("/contact")} className="inline-flex h-12 items-center btn btn-primary px-7">
+                {t("Get a quote", "获取报价")}
               </Link>
-              <Link to="/products" className="inline-flex h-12 items-center btn btn-light px-7">
-                See the catch
+              <Link to={lp("/products")} className="inline-flex h-12 items-center btn btn-light px-7">
+                {t("See the catch", "查看产品")}
               </Link>
             </div>
           </div>
@@ -167,12 +173,12 @@ export function BoatHero() {
           {!reduced && (
             <>
               <div className="beat wrap invisible absolute inset-x-0 top-0 z-10 pt-[104px] md:pt-[140px]">
-                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">Out with the fleet</h2>
-                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">Licensed boats across the Arabian Sea, respecting the closed seasons that let stocks recover.</p>
+                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Out with the fleet", "随船出海")}</h2>
+                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Licensed boats across the Arabian Sea, respecting the closed seasons that let stocks recover.", "持证渔船遍布阿拉伯海，严格遵守休渔期，让渔业资源得以恢复。")}</p>
               </div>
               <div className="beat wrap invisible absolute inset-x-0 top-0 z-10 pt-[104px] md:pt-[140px]">
-                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">Frozen within hours</h2>
-                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">Hand-graded at landing, then blast or IQF frozen so the catch arrives as fresh as it left.</p>
+                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Frozen within hours", "数小时内冷冻")}</h2>
+                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Hand-graded at landing, then blast or IQF frozen so the catch arrives as fresh as it left.", "上岸即人工分级，随即速冻或 IQF 单冻，送达时依然如出海时般新鲜。")}</p>
               </div>
             </>
           )}

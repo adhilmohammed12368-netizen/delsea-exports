@@ -1,5 +1,6 @@
 import type { Product } from "@/data/products";
 import { useCatchPreview } from "./catch-preview";
+import { useT } from "@/i18n/lang";
 
 /** Decode the full photo ahead of the tap so the preview never waits on it. */
 const warmed = new Set<string>();
@@ -18,6 +19,7 @@ const warm = (src: string) => {
  */
 export function CatchCard({ product: p, className = "" }: { product: Product; className?: string }) {
   const { open } = useCatchPreview();
+  const t = useT();
 
   return (
     <button
@@ -56,7 +58,7 @@ export function CatchCard({ product: p, className = "" }: { product: Product; cl
           <span className="mt-1 block truncate text-[13px] italic text-muted">{p.scientific}</span>
           {/* cuts: always shown on touch screens; on hover screens the space is kept and the text fades in */}
           <span className="mt-2 line-clamp-2 text-[13px] font-medium text-deep/80 [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-[opacity,translate] [@media(hover:hover)]:duration-500 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:translate-y-0 [@media(hover:hover)]:group-focus-visible:opacity-100">
-            {p.forms.length} {p.forms.length === 1 ? "cut" : "cuts"}: {p.forms.join(", ")}
+            {t(`${p.forms.length} ${p.forms.length === 1 ? "cut" : "cuts"}: ${p.forms.join(", ")}`, `${p.forms.length} 种规格：${p.forms.join("、")}`)}
           </span>
         </span>
       </span>

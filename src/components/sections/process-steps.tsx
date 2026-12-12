@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { processStages } from "@/data/site";
+import { useLang, useStages, useT } from "@/i18n/lang";
+import { ZH_COLD_WHERE } from "@/i18n/zh";
 import catchImg from "@/assets/web/process/catch.webp";
 import gradeImg from "@/assets/web/process/selection.webp";
 import processImg from "@/assets/web/process/processing.webp";
@@ -26,6 +28,17 @@ const COLD = [
   { t: -18, where: "Reefer container" },
 ];
 const N = processStages.length;
+
+/** Step names, bodies and "where" labels in the visitor's language. */
+function useCold() {
+  const lang = useLang();
+  const stages = useStages();
+  const tr = useT();
+  const where = (i: number) => (lang === "zh" ? ZH_COLD_WHERE[i] : COLD[i].where);
+  const stepOf = (i: number) => tr(`Step ${i + 1} of ${N}`, `第 ${i + 1} 步，共 ${N} 步`);
+  const title = tr("Catch to container", "从渔获到集装箱");
+  return { stages, where, stepOf, tr, title };
+}
 const fmt = (t: number) => `${t < 0 ? "−" : ""}${Math.abs(Math.round(t))}°C`;
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
@@ -83,8 +96,8 @@ function ColdChain() {
     return () => st.kill();
   }, []);
 
-  const s = processStages[step];
-  const c = COLD[step];
+  const { stages, where, stepOf, title } = useCold();
+  const s = stages[step];
 
   return (
     <section aria-labelledby="process-title" className="bg-ice">
@@ -109,7 +122,7 @@ function ColdChain() {
 
           <div className="wrap relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[1.05fr_1fr] md:items-center md:gap-12">
             <div className="flex flex-col">
-              <p className="headline text-[28px] text-deep md:text-[34px]">Catch to container</p>
+              <p className="headline text-[28px] text-deep md:text-[34px]">{title}</p>
               <span
                 ref={num}
                 className="headline headline-3d mt-1 text-[clamp(92px,30vw,124px)] leading-[0.9] tabular-nums md:mt-4 md:text-[clamp(150px,15vw,230px)]"
@@ -118,11 +131,11 @@ function ColdChain() {
                 {fmt(COLD[0].t)}
               </span>
               <p key={`w${step}`} className="cold-swap text-[15px] font-semibold text-harbour md:text-[17px]">
-                {c.where}
+                {where(step)}
               </p>
               <div key={`t${step}`} className="cold-swap mt-3 hidden md:block">
                 <p className="text-sm font-semibold text-muted">
-                  Step {step + 1} of {N}
+                  {stepOf(step)}
                 </p>
                 <h3 className="headline mt-1 text-[48px] leading-[0.95] text-deep">{s.title}</h3>
                 <p className="mt-2 max-w-[38ch] text-[17px] text-deep">{s.body}</p>
@@ -148,7 +161,7 @@ function ColdChain() {
                 className="cold-swap absolute inset-x-0 bottom-0 rounded-b-[24px] bg-gradient-to-t from-deep/85 via-deep/50 to-transparent p-4 pt-12 text-white md:hidden"
               >
                 <p className="text-[13px] font-semibold text-white/80">
-                  Step {step + 1} of {N}
+                  {stepOf(step)}
                 </p>
                 <h3 className="headline text-[34px] leading-[0.95]">{s.title}</h3>
                 <p className="mt-1 text-[14px] leading-snug">{s.body}</p>
@@ -162,7 +175,7 @@ function ColdChain() {
               <div ref={fill} className="h-full origin-left scale-x-0 rounded-full bg-harbour" />
             </div>
             <ol className="mt-2.5 hidden grid-cols-7 md:grid">
-              {processStages.map((x, i) => (
+              {stages.map((x, i) => (
                 <li
                   key={x.title}
                   className={`text-[14px] font-semibold transition-colors duration-300 ${i === step ? "text-deep" : i < step ? "text-harbour" : "text-muted/70"}`}
@@ -172,7 +185,7 @@ function ColdChain() {
               ))}
             </ol>
             <ol className="mt-2 flex justify-between md:hidden">
-              {processStages.map((x, i) => (
+              {stages.map((x, i) => (
                 <li key={x.title} className={`h-2 w-2 rounded-full transition-colors duration-300 ${i <= step ? "bg-harbour" : "bg-deep/15"}`} />
               ))}
             </ol>
@@ -184,13 +197,14 @@ function ColdChain() {
 }
 
 function ProcessListSr() {
+  const { stages, where, title } = useCold();
   return (
     <div className="sr-only">
-      <h2 id="process-title">Catch to container</h2>
+      <h2 id="process-title">{title}</h2>
       <ol>
-        {processStages.map((s, i) => (
+        {stages.map((s, i) => (
           <li key={s.title}>
-            {s.title}: {s.body} ({COLD[i].where}, {fmt(COLD[i].t)})
+            {s.title}: {s.body} ({where(i)}, {fmt(COLD[i].t)})
           </li>
         ))}
       </ol>
@@ -200,19 +214,20 @@ function ProcessListSr() {
 
 /** Reduced motion: a plain numbered list with the temperatures. */
 function ProcessList() {
+  const { stages, where, title, tr } = useCold();
   return (
     <section aria-labelledby="process-title-list" className="band bg-ice">
       <div className="wrap">
         <h2 id="process-title-list" className="headline display-md text-deep">
-          Catch to container
+          {title}
         </h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {processStages.map((s, i) => (
+          {stages.map((s, i) => (
             <li key={s.title} className="overflow-hidden rounded-[20px] bg-white shadow-[0_12px_28px_-16px_rgba(10,61,92,0.35)]">
               <img src={IMAGES[i]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               <div className="p-5">
                 <p className="text-sm font-semibold text-harbour">
-                  Step {i + 1}, {COLD[i].where.toLowerCase()} at {fmt(COLD[i].t)}
+                  {tr(`Step ${i + 1}, ${where(i).toLowerCase()} at ${fmt(COLD[i].t)}`, `第 ${i + 1} 步：${where(i)} ${fmt(COLD[i].t)}`)}
                 </p>
                 <h3 className="headline mt-1 text-[30px] text-deep">{s.title}</h3>
                 <p className="mt-1.5 text-[15px] text-muted">{s.body}</p>

@@ -9,10 +9,12 @@ export const site = {
   state: "Kerala",
   country: "India",
   address: "Kochi, Kerala 682001, India",
+  addressZh: "印度喀拉拉邦高知 682001",
   email: "office@delseaexports.com",
   // Latest number from the repo history (WhatsAppButton, 2 Dec 2026). Used everywhere.
   whatsapp: "+91 91887 94359",
   whatsappUrl: "https://wa.me/919188794359",
+  wechat: "adhil_seafood",
 };
 
 export const certifications = [

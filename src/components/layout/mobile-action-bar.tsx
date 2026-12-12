@@ -1,18 +1,31 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronUp, FileText, Mail, MessageCircle } from "lucide-react";
 import { useBackToClose, useFocusMode } from "@/hooks/nav";
 import { site } from "@/data/site";
+import { useLp, useT } from "@/i18n/lang";
+import { WeChatGlyph, openWeChat } from "./wechat";
 import { MenuIcon } from "./menu-icon";
 
 /** Floating bottom bar on phones: "Get a quote" grows into the ways to reach us, plus the menu. */
-export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void }) {
-  const [open, setOpen] = useState(false);
+export function MobileActionBar({
+  menuOpen,
+  onMenu,
+  open,
+  setOpen,
+}: {
+  menuOpen: boolean;
+  onMenu: () => void;
+  open: boolean;
+  setOpen: (o: boolean | ((o: boolean) => boolean)) => void;
+}) {
   const hidden = useFocusMode();
   const reduce = useReducedMotion();
   const t = { duration: reduce ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] as const };
   const box = useRef<HTMLDivElement>(null);
+  const tr = useT();
+  const lp = useLp();
   useBackToClose(open, () => setOpen(false));
 
   // Close on Esc, a tap outside, or scrolling away; move focus into the menu when it opens.
@@ -32,7 +45,7 @@ export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMen
       document.removeEventListener("pointerdown", onDown);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   const row =
     "flex h-14 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold text-deep transition-colors duration-200 active:bg-ice";
@@ -64,15 +77,27 @@ export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMen
               data-state="open"
               className="grid gap-0.5 overflow-hidden pb-2"
             >
-              <Link to="/contact" onClick={() => setOpen(false)} className={`sheet-item ${row}`} style={{ "--i": 0 } as CSSProperties}>
+              <Link to={lp("/contact")} onClick={() => setOpen(false)} className={`sheet-item ${row}`} style={{ "--i": 0 } as CSSProperties}>
                 <FileText className="h-5 w-5 text-harbour" aria-hidden="true" />
-                Enquiry form
+                {tr("Enquiry form", "询价表单")}
               </Link>
               <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className={`sheet-item ${row}`} style={{ "--i": 1 } as CSSProperties}>
                 <MessageCircle className="h-5 w-5 text-harbour" aria-hidden="true" />
                 WhatsApp {site.whatsapp}
               </a>
-              <a href={`mailto:${site.email}`} className={`sheet-item ${row}`} style={{ "--i": 2 } as CSSProperties}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openWeChat();
+                }}
+                className={`sheet-item ${row} w-full text-left`}
+                style={{ "--i": 2 } as CSSProperties}
+              >
+                <WeChatGlyph className="h-5 w-5 text-harbour" />
+                {tr("WeChat", "微信")} {site.wechat}
+              </button>
+              <a href={`mailto:${site.email}`} className={`sheet-item ${row}`} style={{ "--i": 3 } as CSSProperties}>
                 <Mail className="h-5 w-5 text-harbour" aria-hidden="true" />
                 {site.email}
               </a>
@@ -88,7 +113,7 @@ export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMen
             onClick={() => setOpen((o) => !o)}
             className="flex h-[52px] flex-1 items-center justify-center gap-2 btn btn-primary rounded-[18px] text-[16px]"
           >
-            Get a quote
+            {tr("Get a quote", "获取报价")}
             <ChevronUp
               aria-hidden="true"
               className={`h-4 w-4 transition-transform duration-500 ease-[var(--ease-out)] motion-reduce:transition-none ${open ? "" : "rotate-180"}`}
@@ -96,7 +121,7 @@ export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMen
           </button>
           <button
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? tr("Close menu", "关闭菜单") : tr("Open menu", "打开菜单")}
             aria-expanded={menuOpen}
             onClick={onMenu}
             className="btn-icon h-[52px] w-[52px] rounded-[18px]"

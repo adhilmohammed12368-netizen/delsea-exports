@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
+import { stripLang } from "@/i18n/lang";
 
 /** True while the visitor is scrolling down (past the first 80px). */
 export function useScrollDirection(threshold = 8) {
@@ -59,7 +60,8 @@ export function useFocusMode(routes: string[] = ["/contact"]) {
       document.removeEventListener("focusout", onOut);
     };
   }, []);
-  return typing || routes.some((r) => pathname.startsWith(r));
+  const path = stripLang(pathname);
+  return typing || routes.some((r) => path.startsWith(r));
 }
 
 /** A filter kept in the URL, so Back and shared links remember it. */
