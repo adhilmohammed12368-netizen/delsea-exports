@@ -1,32 +1,37 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { z } from "zod";
-import { Mail, MapPin, Send, Check } from "lucide-react";
+import { Check } from "lucide-react";
+import emailjs from "@emailjs/browser";
 import { site } from "@/data/site";
 import { products } from "@/data/products";
-import emailjs from "@emailjs/browser";
 
 const schema = z.object({
-  name: z.string().trim().min(1, "Required").max(100),
+  name: z.string().trim().min(1, "Enter your name").max(100),
   company: z.string().trim().max(120).optional().or(z.literal("")),
-  country: z.string().trim().min(1, "Required").max(80),
-  email: z.string().trim().email("Enter a valid email").max(255),
+  country: z.string().trim().min(1, "Enter the destination country").max(80),
+  email: z.string().trim().email("Enter an email like name@company.com").max(255),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   product: z.string().trim().max(80).optional().or(z.literal("")),
-  message: z.string().trim().min(10, "A short note helps us reply faster").max(1500),
+  message: z.string().trim().min(10, "Add a line about volume, cut or port so we can quote").max(1500),
 });
 
 type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
 
-export function ContactBlock({ compact = false }: { compact?: boolean }) {
-  const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+const input =
+  "mt-1.5 h-12 w-full rounded-[14px] border border-deep/25 bg-white px-4 text-deep outline-none transition-[border-color,box-shadow] duration-200 hover:border-deep/45 focus:border-cobalt focus:shadow-[0_0_0_4px_rgba(2,119,182,0.15),0_8px_20px_-12px_rgba(2,119,182,0.5)] aria-[invalid=true]:border-[#B42318]";
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+export function ContactBlock() {
+  const [params] = useSearchParams();
+  const asked = params.get("product") ?? "";
+  const preset = products.some((p) => p.name === asked) ? asked : "";
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const data = Object.fromEntries(fd) as Record<string, string>;
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     const parsed = schema.safeParse(data);
     if (!parsed.success) {
       const errs: Errors = {};
@@ -35,11 +40,12 @@ export function ContactBlock({ compact = false }: { compact?: boolean }) {
         if (!errs[k]) errs[k] = issue.message;
       }
       setErrors(errs);
+      form.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`)?.focus();
       return;
     }
+    setErrors({});
+    setStatus("sending");
     try {
-      setSubmitting(true);
-
       await emailjs.send(
         "service_24fys1f",
         "template_ekbmrqh",
@@ -52,112 +58,115 @@ export function ContactBlock({ compact = false }: { compact?: boolean }) {
           product: data.product,
           message: data.message,
         },
-        "Q0X5sQwDq4GS3M0k0"
+        "Q0X5sQwDq4GS3M0k0",
       );
-
-      setSent(true);
-      (e.target as HTMLFormElement).reset();
+      setStatus("sent");
+      form.reset();
     } catch (error) {
-      console.error("EmailJS Error:", error);
-      alert("Failed to send enquiry");
-    } finally {
-      setSubmitting(false);
+      console.error("EmailJS error:", error);
+      setStatus("failed");
     }
   };
 
   return (
-    <section className={`${compact ? "" : "section-y"} bg-background`} id="contact">
-      <div className="container-x">
-        {!compact && (
-          <div className="max-w-2xl">
-            <p className="text-eyebrow text-muted-foreground">08 — Get in touch</p>
-            <h2 className="text-display-2 mt-4">
-              Start a <span className="italic text-[var(--gold)]">conversation.</span>
-            </h2>
-            <p className="mt-5 text-muted-foreground">
-              Tell us what you need — species, forms, volumes, destination — and our export team will reply within one business day.
-            </p>
-          </div>
-        )}
-
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <motion.form
-            onSubmit={onSubmit}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="min-w-0 rounded-2xl border border-foreground/10 bg-card p-6 md:p-10"
-          >
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field name="name" label="Name" error={errors.name} required />
-              <Field name="company" label="Company" error={errors.company} />
-              <Field name="country" label="Country" error={errors.country} required />
-              <Field name="email" label="Email" type="email" error={errors.email} required />
-              <Field name="phone" label="Phone" error={errors.phone} />
-              <div className="min-w-0">
-                <label className="text-eyebrow text-muted-foreground" htmlFor="product">Product Interest</label>
-                <select
-                  id="product"
-                  name="product"
-                  defaultValue=""
-                  className="mt-2 h-12 w-full rounded-xl border border-foreground/15 bg-background px-4 text-sm outline-none transition focus:border-[var(--gold)]"
-                >
-                  <option value="">Select species (optional)</option>
-                  {products.map((p) => (
-                    <option key={p.slug} value={p.name}>{p.name}</option>
-                  ))}
-                  <option value="Other">Other / Mixed</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <label className="text-eyebrow text-muted-foreground" htmlFor="message">Message</label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                placeholder="Volumes, forms, destination port…"
-                className="mt-2 w-full rounded-xl border border-foreground/15 bg-background p-4 text-sm outline-none transition focus:border-[var(--gold)]"
-              />
-              {errors.message && <p className="mt-1 text-xs text-destructive">{errors.message}</p>}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">We reply within one business day.</p>
-              <button
-                type="submit"
-                disabled={submitting || sent}
-                className="inline-flex h-12 min-w-[10rem] items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition disabled:opacity-70"
-              >
-                {sent ? (
-                  <><Check className="h-4 w-4" /> Sent</>
-                ) : submitting ? (
-                  <>Sending…</>
-                ) : (
-                  <>Send inquiry <Send className="h-4 w-4" /></>
-                )}
-              </button>
-            </div>
-          </motion.form>
-
-          <div className="space-y-3">
-            <ContactChip icon={<MapPin className="h-4 w-4" />} title="Visit" body={site.address} />
-            <ContactChip icon={<Mail className="h-4 w-4" />} title="Email" body={site.email} href={`mailto:${site.email}`} />
-            <div className="overflow-hidden rounded-2xl border border-foreground/10">
-              <iframe
-                title="Delsea Exports — Kochi"
-                src="https://www.google.com/maps?q=Kochi%2C%20Kerala%2C%20India&output=embed"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="block aspect-[4/3] w-full"
-              />
-            </div>
+    <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
+      <form onSubmit={onSubmit} noValidate className="min-w-0">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field name="name" label="Name" autoComplete="name" error={errors.name} />
+          <Field name="company" label="Company" optional autoComplete="organization" error={errors.company} />
+          <Field name="country" label="Destination country" autoComplete="country-name" error={errors.country} />
+          <Field name="email" label="Email" type="email" autoComplete="email" error={errors.email} />
+          <Field name="phone" label="Phone" type="tel" optional autoComplete="tel" error={errors.phone} />
+          <div className="group min-w-0">
+            <label htmlFor="product" className="text-[15px] font-medium transition-colors group-focus-within:text-cobalt">
+              Product <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <select id="product" name="product" defaultValue={preset} className={input}>
+              <option value="">Choose a species</option>
+              {products.map((p) => (
+                <option key={p.slug} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+              <option value="Other">Other or mixed</option>
+            </select>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div className="group mt-5">
+          <label htmlFor="message" className="text-[15px] font-medium transition-colors group-focus-within:text-cobalt">
+            What do you need?
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            rows={5}
+            aria-invalid={!!errors.message || undefined}
+            aria-describedby={errors.message ? "message-error" : "message-hint"}
+            className={`${input} h-auto py-3`}
+          />
+          {errors.message ? (
+            <p id="message-error" className="mt-1.5 text-sm text-[#B42318]">{errors.message}</p>
+          ) : (
+            <p id="message-hint" className="mt-1.5 text-sm text-muted">Volume, cut, packing and destination port.</p>
+          )}
+        </div>
+
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="inline-flex h-12 min-w-[11rem] items-center justify-center gap-2 btn btn-primary px-7 disabled:opacity-70"
+          >
+            {status === "sending" ? (
+              <>
+                <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                Sending enquiry…
+              </>
+            ) : (
+              "Send enquiry"
+            )}
+          </button>
+          <p role="status" className="text-[15px]">
+            {status === "sent" && (
+              <span className="inline-flex items-center gap-2 font-medium text-harbour">
+                <span className="pop grid h-6 w-6 place-items-center rounded-full bg-harbour text-white"><Check aria-hidden="true" className="h-3.5 w-3.5" /></span> Enquiry sent. We reply within one business day.
+              </span>
+            )}
+            {status === "failed" && (
+              <span className="text-[#B42318]">
+                The enquiry didn't send. Try again, or email{" "}
+                <a href={`mailto:${site.email}`} className="underline">{site.email}</a>.
+              </span>
+            )}
+          </p>
+        </div>
+      </form>
+
+      <aside className="grid content-start gap-6">
+        <dl className="grid gap-5 border-t border-rule pt-6">
+          <div>
+            <dt className="text-sm text-muted">WhatsApp</dt>
+            <dd><a href={site.whatsappUrl} target="_blank" rel="noreferrer" className="text-[17px] font-semibold text-cobalt hover:underline">{site.whatsapp}</a></dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Email</dt>
+            <dd><a href={`mailto:${site.email}`} className="text-[17px] font-semibold text-cobalt hover:underline">{site.email}</a></dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Office</dt>
+            <dd className="text-[17px] font-semibold">{site.address}</dd>
+          </div>
+        </dl>
+        <iframe
+          title="Map of Kochi, Kerala"
+          src="https://www.google.com/maps?q=Kochi%2C%20Kerala%2C%20India&output=embed"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block aspect-[4/3] w-full rounded-[20px] border-0"
+        />
+      </aside>
+    </div>
   );
 }
 
@@ -165,37 +174,33 @@ function Field({
   name,
   label,
   type = "text",
-  required,
+  optional,
+  autoComplete,
   error,
-}: { name: string; label: string; type?: string; required?: boolean; error?: string }) {
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  optional?: boolean;
+  autoComplete?: string;
+  error?: string;
+}) {
   return (
-    <div className="min-w-0">
-      <label className="text-eyebrow text-muted-foreground" htmlFor={name}>
-        {label}{required && <span className="ml-1 text-[var(--gold)]">*</span>}
+    <div className="group min-w-0">
+      <label htmlFor={name} className="text-[15px] font-medium transition-colors group-focus-within:text-cobalt">
+        {label} {optional && <span className="font-normal text-muted">(optional)</span>}
       </label>
       <input
         id={name}
         name={name}
         type={type}
-        required={required}
+        autoComplete={autoComplete}
         maxLength={255}
-        className="mt-2 h-12 w-full rounded-xl border border-foreground/15 bg-background px-4 text-sm outline-none transition focus:border-[var(--gold)]"
+        aria-invalid={!!error || undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className={input}
       />
-      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+      {error && <p id={`${name}-error`} className="mt-1.5 text-sm text-[#B42318]">{error}</p>}
     </div>
   );
-}
-
-function ContactChip({ icon, title, body, href }: { icon: React.ReactNode; title: string; body: string; href?: string }) {
-  const inner = (
-    <div className="group flex min-w-0 items-start gap-4 rounded-2xl border border-foreground/10 bg-card p-5 transition-colors hover:border-foreground/30">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-foreground/5 text-foreground/80">{icon}</span>
-      <div className="min-w-0">
-        <p className="text-eyebrow text-muted-foreground">{title}</p>
-        <p className="mt-1 break-words text-sm text-foreground">{body}</p>
-      </div>
-    </div>
-  );
-  if (href) return <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{inner}</a>;
-  return inner;
 }

@@ -1,58 +1,64 @@
 import { Link } from "react-router-dom";
+import { site, certifications } from "@/data/site";
 import { Logo } from "./logo";
-import { site } from "@/data/site";
+import { NAV } from "./nav-item";
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-foreground/10 bg-[var(--abyss)] text-[var(--pearl)]">
-      <div className="container-x grid gap-12 py-20 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="space-y-5">
-          <Logo />
-          <p className="max-w-sm text-sm text-white/65">
-            Premium frozen seafood from the Arabian Sea to the world's most demanding kitchens, retailers and distributors.
-          </p>
-          <p className="text-[10px] uppercase tracking-[0.32em] text-white/40">
-            {site.secondary}
+    <footer className="pb-bar border-t border-rule bg-white">
+      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="max-w-xs">
+          <Logo size="lg" />
+          <p className="mt-5 text-[15px] text-muted">
+            Frozen seafood from the Arabian Sea, processed in Kochi and shipped to buyers in 29 countries.
           </p>
         </div>
-
         <div>
-          <h3 className="text-eyebrow text-white/50">Explore</h3>
-          <ul className="mt-5 space-y-3 text-sm">
-            <li><Link to="/products" className="link-underline text-white/85 hover:text-white">Products</Link></li>
-            <li><Link to="/about" className="link-underline text-white/85 hover:text-white">About</Link></li>
-            <li><Link to="/markets" className="link-underline text-white/85 hover:text-white">Export Markets</Link></li>
-            <li><Link to="/certifications" className="link-underline text-white/85 hover:text-white">Certifications</Link></li>
+          <h2 className="text-sm font-semibold text-harbour">Pages</h2>
+          <ul className="mt-3 grid gap-1">
+            {NAV.map((i) => (
+              <li key={i.to} className="py-1">
+                <Link to={i.to} className="link-sweep py-0.5 text-[15px] hover:text-cobalt">
+                  {i.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
-
         <div>
-          <h3 className="text-eyebrow text-white/50">Contact</h3>
-          <ul className="mt-5 space-y-3 text-sm text-white/85">
-            <li>{site.address}</li>
+          <h2 className="text-sm font-semibold text-harbour">Contact</h2>
+          <ul className="mt-3 grid gap-1 text-[15px]">
+            <li className="py-1.5">{site.address}</li>
             <li>
-              <a href={`mailto:${site.email}`} className="link-underline">{site.email}</a>
+              <a href={`mailto:${site.email}`} className="link-sweep py-0.5 hover:text-cobalt">
+                {site.email}
+              </a>
             </li>
             <li>
-              <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className="link-underline">WhatsApp</a>
+              <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className="link-sweep py-0.5 hover:text-cobalt">
+                WhatsApp {site.whatsapp}
+              </a>
             </li>
           </ul>
         </div>
-
         <div>
-          <h3 className="text-eyebrow text-white/50">Standards</h3>
-          <ul className="mt-5 space-y-3 text-sm text-white/85">
-            <li>BRCGS · ISO 22000</li>
-            <li>HACCP · FSSAI</li>
-            <li>USFDA · SFDA</li>
+          <h2 className="text-sm font-semibold text-harbour">Certified</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[15px] md:grid-cols-1">
+            {certifications.map((c) => (
+              <li key={c.code} className="py-1.5">
+                {c.code}
+              </li>
+            ))}
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-x flex flex-col-reverse items-start justify-between gap-3 py-6 text-xs text-white/40 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} {site.legalName}. All rights reserved.</p>
-          <p className="uppercase tracking-[0.28em]">Fresh From The Arabian Sea</p>
-        </div>
+      <div className="wrap flex flex-col gap-1 border-t border-rule py-5 text-sm text-muted sm:flex-row sm:justify-between">
+        <p>
+          © {new Date().getFullYear()} {site.legalName}
+        </p>
+        <p>
+          {site.city}, {site.country}
+        </p>
       </div>
     </footer>
   );

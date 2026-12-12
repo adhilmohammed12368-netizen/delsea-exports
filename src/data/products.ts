@@ -1,54 +1,54 @@
-import anchovy from "@/assets/anchovy.png";
-import wahoo from "../assets/wahoo.png";
-import emperor from "../assets/emperor.png";
-import trevally from "@/assets/trevally.png";
-import goatFish from "@/assets/goat fish.png";
+import anchovy from "@/assets/web/plate/anchovy.webp";
+import wahoo from "@/assets/web/plate/wahoo.webp";
+import emperor from "@/assets/web/plate/emperor.webp";
+import trevally from "@/assets/web/plate/trevally.webp";
+import goatFish from "@/assets/web/plate/goat-fish.webp";
 
-import seaTigerShrimp from "@/assets/black tiger.png";
-//import redRingShrimp from "@/assets/red-ring-shrimp.png";
-import bambooFlowerShrimp from "@/assets/bamboo shrimp.png";
-import seaWhiteShrimp from "@/assets/sea white.png";
-import flowerShrimp from "@/assets/flower.png";
+import seaTigerShrimp from "@/assets/web/plate/black-tiger.webp";
+//import redRingShrimp from "@/assets/web/red-ring-shrimp.webp";
+import bambooFlowerShrimp from "@/assets/web/plate/bamboo-shrimp.webp";
+import seaWhiteShrimp from "@/assets/web/plate/sea-white.webp";
+import flowerShrimp from "@/assets/web/plate/flower.webp";
 
-//import kavikadiShrimp from "@/assets/kavikadi-shrimp.png";
-import naranShrimp from "@/assets/narran.png";
-//import khoodanShrimp from "@/assets/khoodan-shrimp.png";
-import poovalanShrimp from "@/assets/poovalan.png";
-import barracuda from "@/assets/Barracuda.png";
-import cuttlefish from "@/assets/cuttlefish.png";
-
-
-import grouper from "@/assets/grouper.png";
-import leatherJacket from "@/assets/leather jacket.png";
-import mackerel from "@/assets/mackerel.png";
-import marlin from "@/assets/marlin.png";
-import mullet from "@/assets/mullet.png";
-import octopus from "@/assets/octopus.png";
-import pearlSpot from "@/assets/pearl spot.png";
-import pomfret from "@/assets/promfret.png";
-
-import redSnapper from "@/assets/red snapper.png";
-import reefCod from "@/assets/reef cod.png";
-import ribbon from "@/assets/ribbon.png";
-import sardine from "@/assets/sardine.png";
-import scad from "@/assets/scad.png";
-import seaBream from "@/assets/sea bream.png";
+//import kavikadiShrimp from "@/assets/web/kavikadi-shrimp.webp";
+import naranShrimp from "@/assets/web/plate/narran.webp";
+//import khoodanShrimp from "@/assets/web/khoodan-shrimp.webp";
+import poovalanShrimp from "@/assets/web/plate/poovalan.webp";
+import barracuda from "@/assets/web/plate/barracuda.webp";
+import cuttlefish from "@/assets/web/plate/cuttlefish.webp";
 
 
-import seer from "@/assets/seer fish.png";
+import grouper from "@/assets/web/plate/grouper.webp";
+import leatherJacket from "@/assets/web/plate/leather-jacket.webp";
+import mackerel from "@/assets/web/plate/mackerel.webp";
+import marlin from "@/assets/web/plate/marlin.webp";
+import mullet from "@/assets/web/plate/mullet.webp";
+import octopus from "@/assets/web/plate/octopus.webp";
+import pearlSpot from "@/assets/web/plate/pearl-spot.webp";
+import pomfret from "@/assets/web/plate/promfret.webp";
 
-import squid from "@/assets/squid.png";
-import swordfish from "@/assets/swordfish.png";
-import shrimp from "@/assets/thelly.png";
-import tuna from "@/assets/tuna.png";
+import redSnapper from "@/assets/web/plate/red-snapper.webp";
+import reefCod from "@/assets/web/plate/reef-cod.webp";
+import ribbon from "@/assets/web/plate/ribbon.webp";
+import sardine from "@/assets/web/plate/sardine.webp";
+import scad from "@/assets/web/plate/scad.webp";
+import seaBream from "@/assets/web/plate/sea-bream.webp";
+
+
+import seer from "@/assets/web/plate/seer-fish.webp";
+
+import squid from "@/assets/web/plate/squid.webp";
+import swordfish from "@/assets/web/plate/swordfish.webp";
+import shrimp from "@/assets/web/plate/thelly.webp";
+import tuna from "@/assets/web/plate/tuna.webp";
 
 // TODO: replace these placeholder images with real product photos.
 // No existing asset was available for these 4 new products, so the
 // closest visually-similar item is reused as a temporary stand-in.
-import mahiMahi from "@/assets/wahoo.png"; // placeholder — both are firm-fleshed pelagic fish
-import blackTigerShrimp from "@/assets/black tiger.png"; // placeholder — same species (Penaeus monodon)
-//import vannameiShrimp from "@/assets/sea-white-shrimp.png"; // placeholder — closest white-shrimp visual match
-import blackPomfret from "@/assets/black pomfret.png"; // placeholder — same family, darker variant
+import mahiMahi from "@/assets/web/plate/mahi-mahi.webp";
+import blackTigerShrimp from "@/assets/web/plate/black-tiger.webp"; // placeholder — same species (Penaeus monodon)
+//import vannameiShrimp from "@/assets/web/sea-white-shrimp.webp"; // placeholder — closest white-shrimp visual match
+import blackPomfret from "@/assets/web/plate/black-pomfret.webp"; // placeholder — same family, darker variant
 
 export type ProductCategory = "fish" | "shrimp" | "cephalopod";
 
@@ -60,10 +60,20 @@ export interface Product {
   forms: string[];
   description: string;
   image: string;
+  /** small copy for "More like this" */
+  thumb: string;
   featured?: boolean;
 }
 
-export const products: Product[] = [
+const PLATES = import.meta.glob<string>("@/assets/web/plate/*.webp", { eager: true, import: "default" });
+const THUMBS = import.meta.glob<string>("@/assets/web/thumb/*.webp", { eager: true, import: "default" });
+/** plate URL -> same file in thumb/ (exact lookup, safe with hashed build names) */
+const thumbOf = (plate: string) => {
+  const key = Object.keys(PLATES).find((k) => PLATES[k] === plate);
+  return (key && THUMBS[key.replace("/plate/", "/thumb/")]) || plate;
+};
+
+const list: Omit<Product, "thumb">[] = [
   {
     slug: "grouper",
     name: "Grouper",
@@ -422,6 +432,8 @@ export const products: Product[] = [
     featured: true,
   },
 ];
+
+export const products: Product[] = list.map((p) => ({ ...p, thumb: thumbOf(p.image) }));
 
 export const productCategories = [
   { id: "featured", label: "Featured" },

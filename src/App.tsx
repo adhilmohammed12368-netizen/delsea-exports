@@ -1,12 +1,15 @@
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import Home from "@/pages/Home";
-import About from "@/pages/About";
-import Products from "@/pages/Products";
-import Markets from "@/pages/Markets";
-import Certifications from "@/pages/Certifications";
-import Contact from "@/pages/Contact";
-import NotFound from "@/pages/NotFound";
+
+// Home loads up front; other pages download when first visited.
+const About = lazy(() => import("@/pages/About"));
+const Products = lazy(() => import("@/pages/Products"));
+const Markets = lazy(() => import("@/pages/Markets"));
+const Certifications = lazy(() => import("@/pages/Certifications"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
 export default function App() {
   return (

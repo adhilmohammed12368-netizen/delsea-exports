@@ -1,23 +1,71 @@
-import { AboutSection } from "@/components/sections/about-section";
-import { DirectorsGrid } from "@/components/sections/directors-grid";
-import { ProcessTimeline } from "@/components/sections/process-timeline";
-import { SustainabilityPillars } from "@/components/sections/sustainability-pillars";
+import { PageTitle } from "@/components/layout/header";
+import { ProcessSteps } from "@/components/sections/process-steps";
+import { QuoteBlock } from "@/components/sections/quote-block";
 import { Seo } from "@/components/Seo";
+import { directors, site } from "@/data/site";
+import inspection from "@/assets/web/process-inspection.webp";
+import ismail from "@/assets/web/manoj.webp";
+import nahid from "@/assets/web/muhammednahid.webp";
+
+const PORTRAITS: Record<string, string> = { "Ismail Manoj": ismail, "Mohammed Nahid": nahid };
 
 export default function About() {
   return (
-    <div className="pt-24 md:pt-28">
+    <>
       <Seo
-        title="About — Delsea Exports | A decade on the Arabian Sea"
-        description="Founded in 2013 on Kerala's historic port of Kochi, Delsea Exports has grown into one of India's most trusted seafood exporters."
-        ogTitle="About — Delsea Exports"
-        ogDescription="A decade of trust, delivered in every shipment."
+        title="About | Delsea Exports"
+        description="Delsea Exports was founded in Kochi, Kerala in 2012 and now ships premium frozen seafood to 29 countries."
         ogUrl="/about"
       />
-      <AboutSection />
-      <DirectorsGrid />
-      <ProcessTimeline />
-      <SustainabilityPillars />
-    </div>
+      <section className="bg-white pt-[120px] pb-16 md:pt-[160px]">
+        <div className="wrap">
+          <PageTitle compact="About" className="hero-rise headline display-xl max-w-[10ch] text-deep">
+            Kochi since {site.established}
+          </PageTitle>
+          <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.1fr] md:gap-14">
+            <div className="grid content-start gap-5 text-[17px]">
+              <p>
+                Delsea Exports was founded in {site.established} in Kochi, Kerala, with a simple aim: get premium seafood from India's coastline to buyers around the world, exactly to spec.
+              </p>
+              <p>
+                In 2021 Ismail Manoj became Managing Director. Since then the company has strengthened its operations, raised quality standards across every stage of processing, and grown to serve buyers in 29 countries.
+              </p>
+              <p>
+                Today we combine Kerala's marine resources with certified processing, strict food safety and dependable logistics, and we're building relationships with buyers that last.
+              </p>
+            </div>
+            <img
+              data-animate="clip"
+              src={inspection}
+              alt="Delsea staff in hygiene gear grading fresh fish on a steel table"
+              width={1536}
+              height={1024}
+              className="aspect-[4/3] w-full rounded-[20px] object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="people-title" className="band bg-white pt-0">
+        <div className="wrap">
+          <h2 id="people-title" data-animate className="headline display-md text-deep">Who runs it</h2>
+          <ul className="mt-8 grid gap-8 sm:grid-cols-2">
+            {directors.map((d, i) => (
+              <li key={d.name} data-animate style={{ "--i": i } as React.CSSProperties} className="group grid grid-cols-[112px_1fr] items-center gap-5 border-t border-rule pt-6">
+                <img src={PORTRAITS[d.name]} alt={`Portrait of ${d.name}`} width={112} height={112} loading="lazy" className="aspect-square w-full rounded-2xl bg-ice object-cover shadow-[0_10px_24px_-12px_rgba(10,61,92,0.45)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-rotate-2 group-hover:scale-105" />
+                <div>
+                  <h3 className="headline text-[32px] text-deep">{d.name}</h3>
+                  <p className="text-[15px] font-semibold text-harbour">{d.role}</p>
+                  <p className="mt-1 text-[15px] text-muted">{d.experience}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <ProcessSteps />
+      <QuoteBlock />
+    </>
   );
 }

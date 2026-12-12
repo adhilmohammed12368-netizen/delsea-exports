@@ -23,3 +23,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code skills/agents (local tooling)
+.claude/
+skills-lock.json

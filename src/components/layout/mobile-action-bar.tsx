@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronUp, FileText, Mail, MessageCircle } from "lucide-react";
+import { useBackToClose, useFocusMode } from "@/hooks/nav";
+import { site } from "@/data/site";
+import { MenuIcon } from "./menu-icon";
+
+/** Floating bottom bar on phones: "Get a quote" grows into the ways to reach us, plus the menu. */
+export function MobileActionBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void }) {
+  const [open, setOpen] = useState(false);
+  const hidden = useFocusMode();
+  const reduce = useReducedMotion();
+  const t = { duration: reduce ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] as const };
+  const box = useRef<HTMLDivElement>(null);
+  useBackToClose(open, () => setOpen(false));
+
+  // Close on Esc, a tap outside, or scrolling away; move focus into the menu when it opens.
+  useEffect(() => {
+    if (!open) return;
+    const y0 = window.scrollY;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onScroll = () => Math.abs(window.scrollY - y0) > 60 && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const id = setTimeout(() => box.current?.querySelector<HTMLElement>("#quote-menu a")?.focus({ preventScroll: true }), 120);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [open]);
+
+  const row =
+    "flex h-14 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold text-deep transition-colors duration-200 active:bg-ice";
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{ y: hidden ? "170%" : "0%" }}
+      transition={t}
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
+      className="fixed inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 md:hidden"
+    >
+      <motion.div
+        ref={box}
+        layout={!reduce}
+        transition={t}
+        className="rounded-[22px] bg-white/92 p-2 shadow-[0_12px_32px_-14px_rgba(10,61,92,0.45)] backdrop-blur-xl"
+      >
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id="quote-menu"
+              key="menu"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={t}
+              data-state="open"
+              className="grid gap-0.5 overflow-hidden pb-2"
+            >
+              <Link to="/contact" onClick={() => setOpen(false)} className={`sheet-item ${row}`} style={{ "--i": 0 } as CSSProperties}>
+                <FileText className="h-5 w-5 text-harbour" aria-hidden="true" />
+                Enquiry form
+              </Link>
+              <a href={site.whatsappUrl} target="_blank" rel="noreferrer" className={`sheet-item ${row}`} style={{ "--i": 1 } as CSSProperties}>
+                <MessageCircle className="h-5 w-5 text-harbour" aria-hidden="true" />
+                WhatsApp {site.whatsapp}
+              </a>
+              <a href={`mailto:${site.email}`} className={`sheet-item ${row}`} style={{ "--i": 2 } as CSSProperties}>
+                <Mail className="h-5 w-5 text-harbour" aria-hidden="true" />
+                {site.email}
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="quote-menu"
+            onClick={() => setOpen((o) => !o)}
+            className="flex h-[52px] flex-1 items-center justify-center gap-2 btn btn-primary rounded-[18px] text-[16px]"
+          >
+            Get a quote
+            <ChevronUp
+              aria-hidden="true"
+              className={`h-4 w-4 transition-transform duration-500 ease-[var(--ease-out)] motion-reduce:transition-none ${open ? "" : "rotate-180"}`}
+            />
+          </button>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={onMenu}
+            className="btn-icon h-[52px] w-[52px] rounded-[18px]"
+          >
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

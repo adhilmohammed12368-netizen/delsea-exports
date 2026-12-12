@@ -4,22 +4,17 @@ import { Seo } from "@/components/Seo";
 export default function NotFound() {
   return (
     <>
-      <Seo title="404 — Page not found | Delsea Exports" />
-      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
-        <div className="max-w-md text-center">
-          <h1 className="font-display text-7xl text-foreground">404</h1>
-          <h2 className="mt-4 text-xl font-medium">Lost at sea.</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This page doesn't exist or has drifted away.
-          </p>
-          <Link
-            to="/"
-            className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-5 text-sm font-medium text-background"
-          >
-            Return home
-          </Link>
+      <Seo title="Page not found | Delsea Exports" />
+      <section className="bg-white pt-[140px] pb-24 md:pt-[180px]">
+        <div className="wrap">
+          <h1 className="hero-rise headline display-xl max-w-[9ch] text-deep">Lost at sea</h1>
+          <p className="hero-rise [animation-delay:120ms] mt-5 max-w-[42ch] text-[17px]">This page doesn't exist or has moved. Head back to the harbour, or browse what we export.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/" className="inline-flex h-12 items-center btn btn-primary px-7">Go to home</Link>
+            <Link to="/products" className="inline-flex h-12 items-center btn btn-light px-7">See products</Link>
+          </div>
         </div>
-      </div>
+      </section>
     </>
   );
 }
