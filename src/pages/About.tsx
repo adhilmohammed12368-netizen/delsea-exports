@@ -3,17 +3,12 @@ import { ProcessSteps } from "@/components/sections/process-steps";
 import { QuoteBlock } from "@/components/sections/quote-block";
 import { Seo } from "@/components/Seo";
 import { site } from "@/data/site";
-import { useDirectors, useLp, useT } from "@/i18n/lang";
+import { useLp, useT } from "@/i18n/lang";
 import inspection from "@/assets/web/process-inspection.webp";
-import ismail from "@/assets/web/manoj.webp";
-import nahid from "@/assets/web/muhammednahid.webp";
-
-const PORTRAITS: Record<string, string> = { "Ismail Manoj": ismail, "Mohammed Nahid": nahid };
 
 export default function About() {
   const t = useT();
   const lp = useLp();
-  const directors = useDirectors();
   return (
     <>
       <Seo
@@ -59,24 +54,6 @@ export default function About() {
               className="aspect-[4/3] w-full rounded-[20px] object-cover"
             />
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="people-title" className="band bg-white pt-0">
-        <div className="wrap">
-          <h2 id="people-title" data-animate className="headline display-md text-deep">{t("Who runs it", "管理团队")}</h2>
-          <ul className="mt-8 grid gap-8 sm:grid-cols-2">
-            {directors.map((d, i) => (
-              <li key={d.name} data-animate style={{ "--i": i } as React.CSSProperties} className="group grid grid-cols-[112px_1fr] items-center gap-5 border-t border-rule pt-6">
-                <img src={PORTRAITS[d.name]} alt={t(`Portrait of ${d.name}`, `${d.name} 的照片`)} width={112} height={112} loading="lazy" className="aspect-square w-full rounded-2xl bg-ice object-cover shadow-[0_10px_24px_-12px_rgba(10,61,92,0.45)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-rotate-2 group-hover:scale-105" />
-                <div>
-                  <h3 className="headline text-[32px] text-deep">{d.name}</h3>
-                  <p className="text-[15px] font-semibold text-harbour">{d.role}</p>
-                  <p className="mt-1 text-[15px] text-muted">{d.experience}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
