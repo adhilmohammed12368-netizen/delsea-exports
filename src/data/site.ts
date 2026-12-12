@@ -1,7 +1,8 @@
 export const site = {
   name: "Delsea Exports",
   legalName: "Delsea Exports Private Limited",
-  tagline: "Fresh From The Arabian Sea",
+  tagline: "Your trust, our commitment",
+  taglineZh: "您的信任，我们的承诺",
   description:
     "Premium frozen seafood exporter serving global markets with uncompromising quality and international food safety standards.",
   established: 2012,

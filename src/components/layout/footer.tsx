@@ -13,7 +13,8 @@ export function Footer() {
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
           <Logo size="lg" />
-          <p className="mt-5 text-[15px] text-muted">
+          <p className="headline mt-4 text-[26px] text-harbour">{t(site.tagline, site.taglineZh)}</p>
+          <p className="mt-3 text-[15px] text-muted">
             {t(
               "Frozen seafood from the Arabian Sea, processed in Kochi and shipped to buyers in 29 countries.",
               "来自阿拉伯海的冷冻海产品，在高知加工，发往 29 个国家的买家。",

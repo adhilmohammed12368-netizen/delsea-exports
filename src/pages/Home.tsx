@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <>
       <Seo
-        title={t(`${site.name}, ${site.tagline}`, `${site.name} | 来自阿拉伯海的冷冻海产品`)}
+        title={t(`${site.name}, ${site.tagline}`, `${site.name} | ${site.taglineZh}`)}
         description={t(site.description, "印度高知的冷冻海产品出口商，向 29 个国家供应鱼类、虾类和头足类产品，通过 BRCGS、HACCP、ISO 22000 等国际食品安全认证。")}
         ogUrl={lp("/")}
       />

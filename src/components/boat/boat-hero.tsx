@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { usePrefersReducedMotion } from "@/hooks/nav";
 import { Vallam } from "./vallam";
+import { site } from "@/data/site";
 import { useLp, useT } from "@/i18n/lang";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -150,9 +151,9 @@ export function BoatHero() {
           </div>
 
           <div ref={intro} className="wrap relative z-10 pt-[104px] md:pt-[140px]">
-            <p data-reveal className="text-[15px] font-medium text-harbour">{t("Kochi, Kerala. Exporting since 2012.", "印度喀拉拉邦高知，2012 年起从事出口。")}</p>
+            <p data-reveal className="text-[15px] font-medium text-harbour">{t("Fresh from the Arabian Sea. Kochi, Kerala, since 2012.", "鲜自阿拉伯海。印度喀拉拉邦高知，始于 2012 年。")}</p>
             <h1 data-reveal id="hero-title" className="headline display-xl mt-3 max-w-[9ch] text-deep md:max-w-[11ch]">
-              {t("Fresh from the Arabian Sea", "鲜自阿拉伯海")}
+              {t(site.tagline, site.taglineZh)}
             </h1>
             <p data-reveal className="mt-4 max-w-[32ch] text-[17px] text-deep">
               {t(
