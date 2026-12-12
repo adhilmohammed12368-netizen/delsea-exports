@@ -40,18 +40,18 @@ function useCold() {
   return { stages, where, stepOf, tr, title };
 }
 const fmt = (t: number) => `${t < 0 ? "−" : ""}${Math.abs(Math.round(t))}°C`;
-const smooth = (x: number) => x * x * (3 - 2 * x);
 
-/** Temperature for scroll progress 0…1: holds on each step, then slides to the next. */
+/**
+ * Temperature for scroll progress 0…1. Each step starts at its own temperature and
+ * keeps moving toward the next one as you scroll, so the number never sits still.
+ */
 function tempAt(p: number) {
-  const pos = Math.min(N - 1, Math.max(0, p * N - 0.5)); // step centres sit at (k + .5) / N
-  const k = Math.floor(pos);
+  const pos = Math.min(N, Math.max(0, p * N)); // step k spans k/N … (k+1)/N
+  const k = Math.min(N - 1, Math.floor(pos));
   const f = pos - k;
-  const hold = 0.45; // the first part of each gap keeps the step's own value
-  const m = f < hold ? 0 : smooth((f - hold) / (1 - hold));
   const a = COLD[k].t;
   const b = COLD[Math.min(N - 1, k + 1)].t;
-  return a + (b - a) * m;
+  return a + (b - a) * f;
 }
 /** 0 at sea temperature, 1 at freezer temperature. */
 const coldness = (t: number) => Math.min(1, Math.max(0, (28 - t) / 46));
