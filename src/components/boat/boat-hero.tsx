@@ -151,7 +151,7 @@ export function BoatHero() {
           </div>
 
           <div ref={intro} className="wrap relative z-10 pt-[104px] md:pt-[140px]">
-            <p data-reveal className="text-[15px] font-medium text-harbour">{t("Fresh from the Arabian Sea. Kochi, Kerala, since 2012.", "鲜自阿拉伯海。印度喀拉拉邦高知，始于 2012 年。")}</p>
+            <p data-reveal className="text-[15px] font-medium text-harbour">{t("Kochi, Kerala. Exporting since 2012.", "印度喀拉拉邦高知，2012 年起从事出口。")}</p>
             <h1 data-reveal id="hero-title" className="headline display-xl mt-3 max-w-[9ch] text-deep md:max-w-[11ch]">
               {t(site.tagline, site.taglineZh)}
             </h1>
@@ -178,7 +178,7 @@ export function BoatHero() {
                 <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Licensed boats across the Arabian Sea, respecting the closed seasons that let stocks recover.", "持证渔船遍布阿拉伯海，严格遵守休渔期，让渔业资源得以恢复。")}</p>
               </div>
               <div className="beat wrap invisible absolute inset-x-0 top-0 z-10 pt-[104px] md:pt-[140px]">
-                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Frozen within hours", "数小时内冷冻")}</h2>
+                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Fresh from the Arabian Sea", "鲜自阿拉伯海")}</h2>
                 <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Hand-graded at landing, then blast or IQF frozen so the catch arrives as fresh as it left.", "上岸即人工分级，随即速冻或 IQF 单冻，送达时依然如出海时般新鲜。")}</p>
               </div>
             </>
