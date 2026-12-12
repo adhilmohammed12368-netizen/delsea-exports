@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { processStages } from "@/data/site";
 import { useLang, useStages, useT } from "@/i18n/lang";
@@ -77,14 +78,19 @@ function ColdChain() {
     const el = wrap.current;
     if (!el) return;
     let last = -1;
+    const shown = { v: COLD[0].t };
+    const draw = () => {
+      if (num.current) num.current.textContent = fmt(shown.v);
+      scene.current?.style.setProperty("--cold", coldness(shown.v).toFixed(3));
+    };
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top top",
       end: "bottom bottom",
       onUpdate: ({ progress: p }) => {
-        const t = tempAt(p);
-        if (num.current) num.current.textContent = fmt(t);
-        scene.current?.style.setProperty("--cold", coldness(t).toFixed(3));
+        // the shown number chases the scroll's temperature, so it always runs through
+        // every degree on the way (28, 27, 26 … 0) even after a fast flick
+        gsap.to(shown, { v: tempAt(p), duration: 0.9, ease: "power3.out", overwrite: true, onUpdate: draw });
         if (fill.current) fill.current.style.transform = `scaleX(${p})`;
         const k = Math.min(N - 1, Math.floor(p * N));
         if (k !== last) {
@@ -93,7 +99,10 @@ function ColdChain() {
         }
       },
     });
-    return () => st.kill();
+    return () => {
+      st.kill();
+      gsap.killTweensOf(shown);
+    };
   }, []);
 
   const { stages, where, stepOf, title } = useCold();
