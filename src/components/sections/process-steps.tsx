@@ -42,18 +42,6 @@ function useCold() {
 }
 const fmt = (t: number) => `${t < 0 ? "−" : ""}${Math.abs(Math.round(t))}°C`;
 
-/**
- * Temperature for scroll progress 0…1. Each step starts at its own temperature and
- * keeps moving toward the next one as you scroll, so the number never sits still.
- */
-function tempAt(p: number) {
-  const pos = Math.min(N, Math.max(0, p * N)); // step k spans k/N … (k+1)/N
-  const k = Math.min(N - 1, Math.floor(pos));
-  const f = pos - k;
-  const a = COLD[k].t;
-  const b = COLD[Math.min(N - 1, k + 1)].t;
-  return a + (b - a) * f;
-}
 /** 0 at sea temperature, 1 at freezer temperature. */
 const coldness = (t: number) => Math.min(1, Math.max(0, (28 - t) / 46));
 
@@ -88,14 +76,14 @@ function ColdChain() {
       start: "top top",
       end: "bottom bottom",
       onUpdate: ({ progress: p }) => {
-        // the shown number chases the scroll's temperature, so it always runs through
-        // every degree on the way (28, 27, 26 … 0) even after a fast flick
-        gsap.to(shown, { v: tempAt(p), duration: 0.9, ease: "power3.out", overwrite: true, onUpdate: draw });
         if (fill.current) fill.current.style.transform = `scaleX(${p})`;
         const k = Math.min(N - 1, Math.floor(p * N));
         if (k !== last) {
           last = k;
           setStep(k);
+          // a new step: the number runs straight to that step's temperature (28 → 0)
+          // and lands there, counting through every degree on the way
+          gsap.to(shown, { v: COLD[k].t, duration: 1.1, ease: "power2.out", overwrite: true, onUpdate: draw });
         }
       },
     });
