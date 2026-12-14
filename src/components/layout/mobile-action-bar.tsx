@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { WhatsAppButton } from "./whatsapp-button";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronUp, FileText, Mail, MessageCircle } from "lucide-react";
 import { useBackToClose, useFocusMode } from "@/hooks/nav";
@@ -20,7 +21,8 @@ export function MobileActionBar({
   open: boolean;
   setOpen: (o: boolean | ((o: boolean) => boolean)) => void;
 }) {
-  const hidden = useFocusMode();
+  const hidden = useFocusMode([]);
+  const contact = useLocation().pathname.endsWith("/contact");
   const reduce = useReducedMotion();
   const t = { duration: reduce ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] as const };
   const box = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function MobileActionBar({
       transition={t}
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
-      className="fixed inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 md:hidden"
+      className="phone-actions fixed inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 md:hidden"
     >
       <motion.div
         ref={box}
@@ -105,20 +107,24 @@ export function MobileActionBar({
           )}
         </AnimatePresence>
 
-        <div className="flex gap-2">
+        <div className="action-row flex items-center gap-1.5">
           <button
             type="button"
             aria-expanded={open}
-            aria-controls="quote-menu"
-            onClick={() => setOpen((o) => !o)}
+            aria-controls={contact ? "name" : "quote-menu"}
+            onClick={() => {
+              if (contact) document.getElementById("name")?.focus();
+              else setOpen((o) => !o);
+            }}
             className="flex h-[52px] flex-1 items-center justify-center gap-2 btn btn-primary rounded-[18px] text-[16px]"
           >
             {tr("Get a quote", "获取报价")}
-            <ChevronUp
+            {!contact && <ChevronUp
               aria-hidden="true"
               className={`h-4 w-4 transition-transform duration-500 ease-[var(--ease-out)] motion-reduce:transition-none ${open ? "" : "rotate-180"}`}
-            />
+            />}
           </button>
+          <WhatsAppButton docked hide={menuOpen || open} />
           <button
             type="button"
             aria-label={menuOpen ? tr("Close menu", "关闭菜单") : tr("Open menu", "打开菜单")}

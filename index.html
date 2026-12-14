@@ -5,18 +5,26 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Delsea Exports — Seafood Exporter </title>
+    <script>
+      try {
+        if (localStorage.getItem("delsea-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#050b10";
+        }
+      } catch { /* Storage may be disabled. */ }
+    </script>
+    <title>Delsea Exports — Your Seafood Partner in India</title>
     <meta
       name="description"
-      content="Premium frozen seafood exporter serving global markets with uncompromising quality and international food safety standards."
+      content="Processing and exporting frozen fish, shrimp and cephalopods to importers and distributors worldwide."
     />
     <meta name="author" content="Delsea Exports Private Limited" />
     <meta property="og:site_name" content="Delsea Exports" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Delsea Exports — Fresh From The Arabian Sea" />
+    <meta property="og:title" content="Delsea Exports — Your Seafood Partner in India" />
     <meta
       property="og:description"
-      content="Premium frozen seafood exporter serving global markets with uncompromising quality and international food safety standards."
+      content="Processing and exporting frozen fish, shrimp and cephalopods to importers and distributors worldwide."
     />
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -24,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Big+Shoulders+Display:wght@800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap"
     />
 
     <script type="application/ld+json">
@@ -33,7 +41,7 @@
         "@type": "Organization",
         "name": "Delsea Exports Private Limited",
         "alternateName": "Delsea Exports",
-        "description": "Premium frozen seafood exporter serving global markets with uncompromising quality and international food safety standards.",
+        "description": "Processing and exporting frozen fish, shrimp and cephalopods to importers and distributors worldwide.",
         "foundingDate": "2012",
         "address": {
           "@type": "PostalAddress",
@@ -43,7 +51,7 @@
         },
         "email": "office@delseaexports.com",
         "telephone": "+91 9544091705",
-        "slogan": "Fresh From The Arabian Sea"
+        "slogan": "Your Trust, Our Commitment"
       }
     </script>
   </head>

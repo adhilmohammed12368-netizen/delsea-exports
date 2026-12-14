@@ -4,7 +4,8 @@ export const site = {
   tagline: "Your trust, our commitment",
   taglineZh: "您的信任，我们的承诺",
   description:
-    "Premium frozen seafood exporter serving global markets with uncompromising quality and international food safety standards.",
+    "Processing and exporting frozen fish, shrimp and cephalopods to importers and distributors worldwide.",
+  descriptionZh: "我们加工并出口冷冻鱼类、虾类和头足类海产品，供应全球进口商和分销商。",
   established: 2012,
   city: "Kochi",
   state: "Kerala",
@@ -41,11 +42,11 @@ export const directors = [
 ];
 
 export const processStages = [
-  { title: "Catch", body: "Sourced from licensed fleets across the Arabian Sea." },
-  { title: "Grade", body: "Hand-graded at landing for species, size and freshness." },
-  { title: "Process", body: "Cleaned, cut and prepared in a temperature-controlled HACCP environment." },
-  { title: "Freeze", body: "Blast and IQF freezing within hours, locking in texture and colour." },
-  { title: "Inspect", body: "Sensory, physical, microbiological and metal-detection checks." },
-  { title: "Pack", body: "Glazed, vacuum-packed and master-cartoned to buyer and country spec." },
-  { title: "Ship", body: "Reefer containers dispatched weekly through Cochin Port." },
+  { title: "Sourcing", body: "Sourced from licensed fleets across the Arabian Sea." },
+  { title: "Grading", body: "Hand-graded at landing for species, size and freshness." },
+  { title: "Processing", body: "Cleaned, cut and prepared in a temperature-controlled HACCP environment." },
+  { title: "Blast Freezing", body: "Rapid blast freezing helps preserve the natural texture, colour and quality of seafood throughout frozen storage and transportation." },
+  { title: "Quality Inspection", body: "Sensory, physical, microbiological and metal-detection checks." },
+  { title: "Packing", body: "Glazed, vacuum-packed and master-cartoned to buyer and country spec." },
+  { title: "Shipment", body: "Reefer containers dispatched weekly through Cochin Port." },
 ];

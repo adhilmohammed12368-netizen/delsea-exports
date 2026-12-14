@@ -23,10 +23,10 @@ const fab =
  * Floating WhatsApp and WeChat buttons. The visitor's likelier app sits lowest
  * (WeChat on the Chinese site). WeChat opens a card with the ID to copy, since
  * a website can't start a WeChat chat directly.
- * Phones: bottom right, just above the quote bar; they step aside while a menu
+ * Phones: docked between the quote and menu buttons; they step aside while a menu
  * is open or the keyboard is up. Desktop: bottom right corner.
  */
-export function WhatsAppButton({ hide = false, low = false }: { hide?: boolean; low?: boolean }) {
+export function WhatsAppButton({ hide = false, docked = false }: { hide?: boolean; docked?: boolean }) {
   const typing = useFocusMode([]);
   const reduce = useReducedMotion();
   const lang = useLang();
@@ -104,7 +104,7 @@ export function WhatsAppButton({ hide = false, low = false }: { hide?: boolean; 
       transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
       aria-hidden={gone || undefined}
       style={{ pointerEvents: gone ? "none" : undefined, transformOrigin: "100% 100%" }}
-      className={`fixed right-3.5 z-40 flex flex-col items-end gap-2.5 md:right-14 md:bottom-7 ${low ? "bottom-[calc(env(safe-area-inset-bottom)+16px)]" : "bottom-[calc(env(safe-area-inset-bottom)+92px)]"}`}
+      className={docked ? "docked-chat flex shrink-0 gap-1.5" : "floating-chat fixed right-14 bottom-7 z-40 flex flex-col items-end gap-2.5"}
     >
       <AnimatePresence>
         {card && (
@@ -117,7 +117,7 @@ export function WhatsAppButton({ hide = false, low = false }: { hide?: boolean; 
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "100% 100%" }}
-            className="absolute right-0 bottom-full mb-3 w-[min(320px,calc(100vw-28px))] rounded-[22px] bg-white p-5 shadow-[inset_0_0_0_1px_rgba(10,61,92,0.08),0_24px_48px_-20px_rgba(10,61,92,0.5)]"
+            className="absolute right-0 bottom-full mb-3 overflow-y-auto overscroll-contain w-[min(320px,calc(100vw-28px))] rounded-[22px] bg-white p-5 shadow-[inset_0_0_0_1px_rgba(10,61,92,0.08),0_24px_48px_-20px_rgba(10,61,92,0.5)]"
           >
             <WeChatCard onClose={close} />
           </motion.div>
@@ -150,7 +150,7 @@ function WeChatCard({ onClose }: { onClose: () => void }) {
       <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-ice px-4 py-3">
         <div className="min-w-0">
           <p className="text-[13px] text-muted">{t("WeChat ID", "微信号")}</p>
-          <p data-copy={site.wechat} className="truncate text-[19px] font-bold tracking-[0.01em] text-deep select-all">
+          <p data-copy={site.wechat} className="break-all text-[17px] font-bold tracking-[0.01em] text-deep select-all">
             {site.wechat}
           </p>
         </div>

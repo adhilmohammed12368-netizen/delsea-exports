@@ -37,7 +37,7 @@ function useCold() {
   const tr = useT();
   const where = (i: number) => (lang === "zh" ? ZH_COLD_WHERE[i] : COLD[i].where);
   const stepOf = (i: number) => tr(`Step ${i + 1} of ${N}`, `第 ${i + 1} 步，共 ${N} 步`);
-  const title = tr("Catch to container", "从渔获到集装箱");
+  const title = tr("Our process", "加工流程");
   return { stages, where, stepOf, tr, title };
 }
 const fmt = (t: number) => `${t < 0 ? "−" : ""}${Math.abs(Math.round(t))}°C`;
@@ -46,13 +46,20 @@ const fmt = (t: number) => `${t < 0 ? "−" : ""}${Math.abs(Math.round(t))}°C`;
 const coldness = (t: number) => Math.min(1, Math.max(0, (28 - t) / 46));
 
 /**
- * Catch to container, told as the cold chain: the section pins while a giant
+ * Our process, told as the cold chain: the section pins while a giant
  * temperature falls from the sea to the freezer, frost creeps down, and each
  * step's photo cross-fades in.
  */
 export function ProcessSteps() {
   const reduce = useReducedMotion();
-  return reduce ? <ProcessList /> : <ColdChain />;
+  const [short, setShort] = useState(() => window.matchMedia("(max-height: 650px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-height: 650px)");
+    const update = () => setShort(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return reduce || short ? <ProcessList /> : <ColdChain />;
 }
 
 function ColdChain() {
@@ -112,18 +119,18 @@ function ColdChain() {
             className="pointer-events-none absolute inset-x-0 top-0 h-[70%] origin-top"
             style={{
               transform: "scaleY(var(--cold))",
-              background: "linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 35%, rgba(234,246,253,0) 100%)",
+              background: "linear-gradient(180deg, var(--color-paper), transparent)",
             }}
           />
           <div className="frost-grain pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ opacity: "calc(var(--cold) * 0.9)" }} />
 
           <div className="wrap relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[1.05fr_1fr] md:items-center md:gap-12">
             <div className="flex flex-col">
-              <p className="headline text-[28px] text-deep md:text-[34px]">{title}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-harbour">{title}</p>
               <span
                 ref={num}
                 className="headline headline-3d mt-1 text-[clamp(92px,30vw,124px)] leading-[0.9] tabular-nums md:mt-4 md:text-[clamp(150px,15vw,230px)]"
-                style={{ color: "color-mix(in oklab, #02669E calc((1 - var(--cold)) * 100%), #0A3D5C)" }}
+                style={{ color: "color-mix(in oklab, var(--color-cobalt) calc((1 - var(--cold)) * 100%), var(--color-deep))" }}
               >
                 {fmt(COLD[0].t)}
               </span>
@@ -134,7 +141,7 @@ function ColdChain() {
                 <p className="text-sm font-semibold text-muted">
                   {stepOf(step)}
                 </p>
-                <h3 className="headline mt-1 text-[48px] leading-[0.95] text-deep">{s.title}</h3>
+                <h3 className="headline mt-1 text-[clamp(32px,4vw,48px)] leading-[0.98] text-deep">{s.title}</h3>
                 <p className="mt-2 max-w-[38ch] text-[17px] text-deep">{s.body}</p>
               </div>
             </div>
@@ -155,7 +162,7 @@ function ColdChain() {
               {/* phone: step text over the foot of the photo */}
               <div
                 key={`m${step}`}
-                className="cold-swap absolute inset-x-0 bottom-0 rounded-b-[24px] bg-gradient-to-t from-deep/85 via-deep/50 to-transparent p-4 pt-12 text-white md:hidden"
+                className="cold-swap absolute inset-x-0 bottom-0 rounded-b-[24px] bg-gradient-to-t from-[#062238]/95 via-[#062238]/75 to-transparent p-4 pt-12 text-white md:hidden"
               >
                 <p className="text-[13px] font-semibold text-white/80">
                   {stepOf(step)}
@@ -171,11 +178,11 @@ function ColdChain() {
             <div className="h-1 overflow-hidden rounded-full bg-deep/10">
               <div ref={fill} className="h-full origin-left scale-x-0 rounded-full bg-harbour" />
             </div>
-            <ol className="mt-2.5 hidden grid-cols-7 md:grid">
+            <ol className="mt-2.5 hidden grid-cols-7 gap-2 md:grid">
               {stages.map((x, i) => (
                 <li
                   key={x.title}
-                  className={`text-[14px] font-semibold transition-colors duration-300 ${i === step ? "text-deep" : i < step ? "text-harbour" : "text-muted/70"}`}
+                  className={`text-[clamp(12px,1.25vw,14px)] font-semibold transition-colors duration-300 ${i === step ? "text-deep" : i < step ? "text-harbour" : "text-muted/70"}`}
                 >
                   {x.title}
                 </li>
@@ -215,7 +222,7 @@ function ProcessList() {
   return (
     <section aria-labelledby="process-title-list" className="band bg-ice">
       <div className="wrap">
-        <h2 id="process-title-list" className="headline display-md text-deep">
+        <h2 id="process-title-list" className="text-sm font-bold uppercase tracking-[0.16em] text-harbour">
           {title}
         </h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

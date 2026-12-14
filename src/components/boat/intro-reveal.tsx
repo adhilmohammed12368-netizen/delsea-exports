@@ -18,7 +18,7 @@ function shouldPlay() {
 
 /**
  * First visit per session: the red D appears, eases left as "Delsea Exports" slides in
- * toward it, then the white panel lifts and the hero type rises. ~2.5s, then gone.
+ * toward it, then the white panel lifts and the hero type rises. ~4.7s, then gone.
  */
 export function IntroReveal() {
   const [play, setPlay] = useState(shouldPlay);
@@ -58,7 +58,7 @@ export function IntroReveal() {
         .to(".intro-logo", { x: 0, duration: 1.1 }, "-=0.15")
         // Same curve as the logo but a longer path, so the name always stays to its right.
         .fromTo(".intro-text", { x: shift + 70, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 1.1 }, "<")
-        .to(".intro-lockup", { autoAlpha: 0, y: -24, duration: 0.5, ease: "power2.in" }, "+=0.3")
+        .to(".intro-lockup", { autoAlpha: 0, y: -24, duration: 0.5, ease: "power2.in" }, "+=1.3")
         .to(root.current, { yPercent: -100, duration: 1 }, "-=0.25")
         .to(items, { autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", stagger: 0.09 }, "-=0.55");
 

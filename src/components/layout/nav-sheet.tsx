@@ -25,7 +25,7 @@ export function NavSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
         <Drawer.Content
           data-lenis-prevent
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-white px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
+          className="phone-nav fixed inset-x-0 bottom-0 z-50 max-h-[94dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
         >
           <Drawer.Handle className="mx-auto mb-3 !bg-rule" />
           <Drawer.Title className="sr-only">{t("Menu", "菜单")}</Drawer.Title>

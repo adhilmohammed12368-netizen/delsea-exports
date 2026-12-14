@@ -45,7 +45,7 @@ export function ExportMap() {
 
   return (
     <div>
-      <div role="group" aria-label={t("Region", "区域")} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <div role="group" aria-label={t("Region", "区域")} className="filter-options no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {[{ id: "all", name: t("All regions", "全部区域"), n: totalCountries }, ...continents.map((c) => ({ id: c.id, name: c.name, n: c.countries.length }))].map((r) => {
           const on = r.id === active;
           return (
@@ -72,7 +72,7 @@ export function ExportMap() {
       </div>
 
       <div className="-mx-5 mt-6 overflow-hidden bg-white md:mx-0 md:rounded-[20px] md:shadow-[inset_0_0_0_1px_rgba(10,61,92,0.12),0_16px_36px_-24px_rgba(10,61,92,0.45)]">
-        <svg viewBox="0 30 1000 400" className="block h-auto w-full" role="img" aria-label={t(`Map of ${countries.length} export countries, with routes from Kochi to each buyer's port`, `${countries.length} 个出口国家的地图，标出从高知到各买家港口的航线`)}>
+        <svg viewBox="0 30 1000 400" className="block h-auto w-full" role="img" aria-label={t(`Map of ${countries.length} export destinations`, `出口市场地图，涵盖 ${countries.length} 个国家`)}>
           {land?.map((c, i) => {
             const code = byName.get(c.name);
             const isHot = c.name === hotName;
@@ -80,7 +80,7 @@ export function ExportMap() {
               <path
                 key={i}
                 d={c.d}
-                fill={isHot ? "#0A3D5C" : code ? "#02669E" : "#D3E6F1"}
+                fill={isHot ? "var(--color-deep)" : code ? "var(--color-cobalt)" : "var(--color-lagoon)"}
                 stroke="#fff"
                 strokeWidth="0.6"
                 style={{ transition: "fill 300ms ease" }}
@@ -107,7 +107,7 @@ export function ExportMap() {
                       d={lane.d}
                       pathLength={1}
                       fill="none"
-                      stroke={isHot ? "#0A3D5C" : "#02669E"}
+                      stroke={isHot ? "var(--color-deep)" : "var(--color-cobalt)"}
                       strokeWidth={isHot ? 2.4 : 1.2}
                       strokeOpacity={hot && !isHot ? 0.18 : 0.6}
                       strokeLinecap="round"
@@ -123,23 +123,23 @@ export function ExportMap() {
                       cx={lane.end.x}
                       cy={lane.end.y}
                       r={isHot ? 5.5 : island ? 4.5 : 3}
-                      fill={isHot ? "#0A3D5C" : island ? "#02669E" : "#fff"}
-                      stroke={island && !isHot ? "#fff" : "#02669E"}
+                      fill={isHot ? "var(--color-deep)" : island ? "var(--color-cobalt)" : "#fff"}
+                      stroke={island && !isHot ? "#fff" : "var(--color-cobalt)"}
                       strokeWidth="1.5"
                       className="pop"
                       style={{ animationDelay: `calc(${delay} + 0.8s)`, transition: "r 250ms ease, fill 250ms ease" }}
                       onMouseEnter={() => setHot(k.code)}
                       onMouseLeave={() => setHot(null)}
                     >
-                      <title>{`${k.name}: ${k.note ?? ""}`}</title>
+                      <title>{k.name}</title>
                     </circle>
                   </g>
                 );
               })}
           </g>
-          <circle className="pulse" cx={o.x} cy={o.y} r="6" fill="#02669E" fillOpacity=".35" />
-          <circle cx={o.x} cy={o.y} r="4.5" fill="#02669E" />
-          <text x={o.x + 9} y={o.y + 18} fontSize="14" fontWeight="600" fill="#0A3D5C" fontFamily="Archivo, sans-serif">{t("Kochi", "高知")}</text>
+          <circle className="pulse" cx={o.x} cy={o.y} r="6" fill="var(--color-cobalt)" fillOpacity=".35" />
+          <circle cx={o.x} cy={o.y} r="4.5" fill="var(--color-cobalt)" />
+          <text x={o.x + 9} y={o.y + 18} fontSize="14" fontWeight="600" fill="var(--color-deep)" fontFamily="Archivo, sans-serif">{t("India", "印度")}</text>
         </svg>
       </div>
 
@@ -164,7 +164,6 @@ export function ExportMap() {
                     className="-mx-2 flex w-[calc(100%+16px)] justify-between gap-4 rounded-lg px-2 py-2.5 text-left text-[15px] transition-colors duration-200 hover:bg-ice aria-pressed:bg-ice"
                   >
                     <span className="font-medium">{k.name}</span>
-                    {k.note && <span className="text-right text-muted">{k.note}</span>}
                   </button>
                 </li>
               ))}

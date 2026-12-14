@@ -148,7 +148,6 @@ export function useContinents() {
           ...k,
           en: k.name,
           name: lang === "zh" ? ZH_COUNTRIES[k.code]?.name ?? k.name : k.name,
-          note: lang === "zh" ? ZH_COUNTRIES[k.code]?.note ?? k.note : k.note,
         })),
       })),
     [lang],

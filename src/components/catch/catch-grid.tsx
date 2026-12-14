@@ -6,9 +6,9 @@ import { useUrlFilter } from "@/hooks/nav";
 import { CatchCard } from "./catch-card";
 
 export const CATS = [
-  { id: "fish", label: "Fish", zh: "鱼类" },
-  { id: "shrimp", label: "Shrimp", zh: "虾类" },
-  { id: "cephalopod", label: "Squid & octopus", zh: "鱿鱼与章鱼" },
+  { id: "fish", label: "Finfish", zh: "鱼类" },
+  { id: "shrimp", label: "Crustaceans", zh: "甲壳类" },
+  { id: "cephalopod", label: "Cephalopods", zh: "头足类" },
 ] as const;
 const IDS = CATS.map((c) => c.id) as readonly ProductCategory[];
 
@@ -21,7 +21,7 @@ export function CatchGrid() {
 
   return (
     <div>
-      <div role="group" aria-label={t("Product type", "产品类别")} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <div role="group" aria-label={t("Product type", "产品类别")} className="filter-options species-filters no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {CATS.map((c) => {
           const on = c.id === cat;
           const n = products.filter((p) => p.category === c.id).length;
@@ -40,7 +40,7 @@ export function CatchGrid() {
                   className="absolute inset-0 rounded-[14px] bg-deep shadow-[0_8px_18px_-8px_rgba(10,61,92,0.6)]"
                 />
               )}
-              <span className="relative">
+              <span className="relative species-label">
                 {t(c.label, c.zh)} <span className={on ? "text-white/70" : "text-muted"}>{n}</span>
               </span>
             </button>

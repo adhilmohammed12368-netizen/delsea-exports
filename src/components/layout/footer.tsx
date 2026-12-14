@@ -16,8 +16,8 @@ export function Footer() {
           <p className="headline mt-4 text-[26px] text-harbour">{t(site.tagline, site.taglineZh)}</p>
           <p className="mt-3 text-[15px] text-muted">
             {t(
-              "Frozen seafood from the Arabian Sea, processed in Kochi and shipped to buyers in 29 countries.",
-              "来自阿拉伯海的冷冻海产品，在高知加工，发往 29 个国家的买家。",
+              "Frozen seafood from the Arabian Sea, processed in Kochi and shipped to buyers in 25+ countries.",
+              "来自阿拉伯海的冷冻海产品，在高知加工，发往 25 多个国家的买家。",
             )}
           </p>
         </div>

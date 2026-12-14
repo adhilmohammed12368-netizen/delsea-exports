@@ -410,7 +410,7 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
         }
       >
         {/* hero: plate on a sea-ice wash; on phones this area drags the sheet down */}
-        <div ref={hero} {...(phone && !reduce ? drag : {})} className="relative shrink-0 touch-none py-6" style={{ background: HERO_BG }}>
+        <div ref={hero} {...(phone && !reduce ? drag : {})} className="preview-photo relative shrink-0 touch-none py-6" style={{ background: HERO_BG }}>
           {phone && <span aria-hidden="true" className="absolute left-1/2 top-2.5 h-1.5 w-11 -translate-x-1/2 rounded-full bg-deep/20" />}
           <img
             ref={heroImg}
@@ -433,7 +433,7 @@ function Preview({ product: p, onPick, onClose }: { product: Product; onPick: (s
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-8 md:px-9">
+        <div className="preview-details min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-8 md:px-9">
           <h2 ref={title} id="catch-preview-title" className="fish-name text-[30px] text-deep md:text-[38px]">
             {p.name}
           </h2>

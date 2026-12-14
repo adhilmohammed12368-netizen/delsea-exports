@@ -3,6 +3,7 @@ import { useScrollTo } from "@/components/providers/smooth-scroll-provider";
 import { useLang, toLang } from "@/i18n/lang";
 
 const NAV_ALL = [
+  { to: "/featured", en: "Featured", zh: "精选产品" },
   { to: "/products", en: "Products", zh: "产品" },
   { to: "/about", en: "About", zh: "关于我们" },
   { to: "/markets", en: "Markets", zh: "出口市场" },

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Moon, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useScrollDirection } from "@/hooks/nav";
@@ -47,12 +48,27 @@ export function PageTitle({
 }
 
 export function Header({ pinned }: { pinned: boolean }) {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  function toggleTheme() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#ffffff" : "#050b10");
+    setDark(!dark);
+    try { localStorage.setItem("delsea-theme", next); } catch { /* Keep the in-page choice. */ }
+  }
   const hidden = useScrollDirection() && !pinned;
   const reduce = useReducedMotion();
   const { title } = useContext(TitleCtx);
   const nav = useNav();
   const lp = useLp();
   const tr = useT();
+  const label = dark ? tr("Switch to light mode", "切换到浅色模式") : tr("Switch to dark mode", "切换到深色模式");
+  const switcher = (
+    <button type="button" onClick={toggleTheme} title={label} aria-label={label}
+      className="theme-switch grid size-11 shrink-0 place-items-center rounded-full text-harbour hover:bg-ice focus-visible:outline-2">
+      {dark ? <Sun size={20} aria-hidden /> : <Moon size={19} aria-hidden />}
+    </button>
+  );
   const t = { duration: reduce ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] as const };
 
   return (
@@ -75,7 +91,7 @@ export function Header({ pinned }: { pinned: boolean }) {
               exit={{ opacity: 0, y: -6 }}
               transition={t}
               aria-hidden="true"
-              className="headline truncate border-l border-rule pl-3 text-[22px] text-harbour md:hidden"
+              className="headline truncate border-l border-rule pl-3 text-[22px] text-harbour max-[500px]:hidden md:hidden"
             >
               {title}
             </motion.span>
@@ -83,9 +99,15 @@ export function Header({ pinned }: { pinned: boolean }) {
         </AnimatePresence>
       </div>
 
-      <LangSwitch className="shrink-0 md:hidden" />
+      <div className="mobile-tools flex shrink-0 items-center md:hidden">
+        <NavItem to={lp("/featured")} className="mobile-featured inline-flex h-11 items-center px-2 text-sm font-semibold text-harbour">
+          {tr("Featured", "精选")}
+        </NavItem>
+        {switcher}
+        <LangSwitch />
+      </div>
 
-      <nav aria-label={tr("Main", "主导航")} className="hidden items-center gap-1 md:flex">
+      <nav aria-label={tr("Main", "主导航")} className="hidden items-center gap-1 md:flex md:max-lg:gap-0 md:max-lg:[&>a]:px-1.5 md:max-lg:[&>a]:text-[13px] md:max-lg:[&>button]:px-1">
         {nav.map((i) => (
           <NavItem
             key={i.to}
@@ -96,6 +118,7 @@ export function Header({ pinned }: { pinned: boolean }) {
           </NavItem>
         ))}
         <LangSwitch className="ml-1" />
+        {switcher}
         <Link
           to={lp("/contact")}
           className="ml-1 inline-flex h-11 items-center btn btn-primary px-6 text-[15px]"

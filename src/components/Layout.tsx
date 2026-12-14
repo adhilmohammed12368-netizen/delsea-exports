@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
@@ -8,13 +8,19 @@ import { Footer } from "@/components/layout/footer";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { NavSheet } from "@/components/layout/nav-sheet";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
-import { useFocusMode } from "@/hooks/nav";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { LangSync, useT } from "@/i18n/lang";
 
 export function Layout() {
   const [menu, setMenu] = useState(false);
   const [quote, setQuote] = useState(false);
-  const barHidden = useFocusMode(); // phone quote bar is away (contact page, or typing)
+  const mobile = useIsMobile();
+  useEffect(() => {
+    if (!mobile) {
+      setMenu(false);
+      setQuote(false);
+    }
+  }, [mobile]);
   const { pathname } = useLocation();
   const t = useT();
   return (
@@ -38,9 +44,10 @@ export function Layout() {
             </div>
           </Suspense>
         </main>
-        <Footer />
-        <MobileActionBar menuOpen={menu} onMenu={() => setMenu((m) => !m)} open={quote} setOpen={setQuote} />
-        <WhatsAppButton hide={quote || menu} low={barHidden} />
+        {!pathname.endsWith("/featured") && <Footer />}
+        {mobile ? (
+          <MobileActionBar menuOpen={menu} onMenu={() => setMenu((m) => !m)} open={quote} setOpen={setQuote} />
+        ) : !pathname.endsWith("/featured") && <WhatsAppButton />}
         <NavSheet open={menu} onOpenChange={setMenu} />
       </TitleProvider>
     </SmoothScrollProvider>

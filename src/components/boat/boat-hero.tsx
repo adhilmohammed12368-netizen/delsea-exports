@@ -34,12 +34,12 @@ function useSea() {
       for (let k = 0; k < 9; k++) {
         const x = cx + (rnd() - 0.5) * 170;
         const y = cy + (rnd() - 0.5) * 90;
-        school.push(`<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${dir} 1)" d="M0 0 q 13 -7 26 0 q -13 7 -26 0 Z M26 0 l 9 -6 v 12 Z" fill="#0A3D5C" fill-opacity=".22"/>`);
+        school.push(`<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${dir} 1)" d="M0 0 q 13 -7 26 0 q -13 7 -26 0 Z M26 0 l 9 -6 v 12 Z" fill="var(--fish,#0A3D5C)" fill-opacity=".22"/>`);
       }
       fish.push(`<g class="shoal" style="animation-duration:${(6 + rnd() * 5).toFixed(1)}s">${school.join("")}</g>`);
     }
     const shore =
-      `<path d="M0 0 H1000 V118 Q 940 140 880 122 T 760 124 T 640 118 T 520 126 T 400 118 T 280 126 T 160 120 T 0 126 Z" fill="#F6F1E7"/>` +
+      `<path d="M0 0 H1000 V118 Q 940 140 880 122 T 760 124 T 640 118 T 520 126 T 400 118 T 280 126 T 160 120 T 0 126 Z" fill="var(--shore,#F6F1E7)"/>` +
       `<path d="M0 124 Q 60 146 120 128 T 240 130 T 360 126 T 480 132 T 600 124 T 720 132 T 840 126 T 1000 130 L1000 154 Q 940 172 880 154 T 760 156 T 640 152 T 520 158 T 400 152 T 280 156 T 160 152 T 0 156 Z" fill="#fff" fill-opacity=".95"/>`;
     return { W, H, sea: shore + foam.join(""), fish: fish.join("") };
   }, []);
@@ -106,15 +106,16 @@ export function BoatHero() {
       const render = (time: number) => {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const desk = vw >= 900;
+        const desk = vw >= 768;
         const f = 1 - Math.pow(0.91, gsap.ticker.deltaRatio(60)); // same feel at 60Hz or 120Hz
         eased.hero += (st.hero - eased.hero) * f;
         eased.page += (st.page - eased.page) * f;
         const s = shrinkEase(clamp(0, 1, (eased.hero - 0.72) / 0.28));
         const railTop = 104;
         const railBottom = vh - (desk ? 48 : 112);
-        const bigX = vw * (desk ? 0.74 : 0.62);
-        const bigY = vh * (desk ? 0.56 : 0.73);
+        const landscape = !desk && vw >= 480 && vw > vh;
+        const bigX = vw * (desk ? 0.74 : landscape ? 0.78 : 0.5);
+        const bigY = vh * (desk ? 0.56 : landscape ? 0.50 : 0.67);
         const smallX = vw - (desk ? 34 : 10);
         const smallY = interpolate(railTop, railBottom, eased.page);
         const x = interpolate(bigX, smallX, s);
@@ -143,25 +144,22 @@ export function BoatHero() {
         className={reduced ? "relative h-[100svh]" : "relative h-[200vh] md:h-[210vh]"}
       >
         <div className="sticky top-0 h-[100svh] overflow-hidden" style={{ background: "#053F6B" }}>
-          <div ref={water} className="absolute inset-x-0 top-0 h-[400svh] will-change-transform" style={{ background: SEA_GRADIENT }}>
+          <div data-water ref={water} className="absolute inset-x-0 top-0 h-[400svh] will-change-transform" style={{ background: SEA_GRADIENT }}>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sea }} />
           </div>
           <div ref={shoals} className="absolute inset-x-0 top-0 h-[400svh] will-change-transform">
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: fish }} />
           </div>
 
-          <div ref={intro} className="wrap relative z-10 pt-[104px] md:pt-[140px]">
+          <div ref={intro} className="sea-copy wrap relative z-10">
             <p data-reveal className="text-[15px] font-medium text-harbour">{t("Kochi, Kerala. Exporting since 2012.", "印度喀拉拉邦高知，2012 年起从事出口。")}</p>
-            <h1 data-reveal id="hero-title" className="headline display-xl mt-3 max-w-[9ch] text-deep md:max-w-[11ch]">
-              {t(site.tagline, site.taglineZh)}
+            <h1 data-reveal id="hero-title" className="headline display-xl mt-3 text-deep">
+              {t("Your seafood", "您在印度的")} <br />{t("partner in India", "海产品合作伙伴")}
             </h1>
             <p data-reveal className="mt-4 max-w-[32ch] text-[17px] text-deep">
-              {t(
-                "Frozen fish, shrimp and cephalopods for importers, distributors and kitchens in 29 countries.",
-                "为 29 个国家的进口商、分销商和餐饮厨房供应冷冻鱼类、虾类和头足类海产品。",
-              )}
+              {t(site.description, site.descriptionZh)}
             </p>
-            <div data-reveal className="mt-6 hidden gap-3 md:flex">
+            <div data-reveal className="intro-actions mt-6 hidden gap-3 md:flex">
               <Link to={lp("/contact")} className="inline-flex h-12 items-center btn btn-primary px-7">
                 {t("Get a quote", "获取报价")}
               </Link>
@@ -173,19 +171,19 @@ export function BoatHero() {
 
           {!reduced && (
             <>
-              <div className="beat wrap invisible absolute inset-x-0 top-0 z-10 pt-[104px] md:pt-[140px]">
-                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Out with the fleet", "随船出海")}</h2>
-                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Licensed boats across the Arabian Sea, respecting the closed seasons that let stocks recover.", "持证渔船遍布阿拉伯海，严格遵守休渔期，让渔业资源得以恢复。")}</p>
+              <div className="sea-copy beat wrap invisible absolute inset-x-0 top-0 z-10">
+                <h2 className="headline display-xl text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)]">{t("Your trust,", "您的信任，")} <br />{t("our commitment", "我们的承诺")}</h2>
+                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("We take the time to understand your market, your requirements and the standards your customers expect.", "我们用心了解您的市场、您的采购需求，以及您的客户所期待的品质标准。")}</p>
               </div>
-              <div className="beat wrap invisible absolute inset-x-0 top-0 z-10 pt-[104px] md:pt-[140px]">
-                <h2 className="headline display-xl max-w-[9ch] text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)] md:max-w-[11ch]">{t("Fresh from the Arabian Sea", "鲜自阿拉伯海")}</h2>
-                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Hand-graded at landing, then blast or IQF frozen so the catch arrives as fresh as it left.", "上岸即人工分级，随即速冻或 IQF 单冻，送达时依然如出海时般新鲜。")}</p>
+              <div className="sea-copy beat wrap invisible absolute inset-x-0 top-0 z-10">
+                <h2 className="headline display-xl text-white [text-shadow:0_0.04em_0.1em_rgb(2_30_50/0.45)]">{t("Fresh from the", "鲜自")} <br />{t("Arabian Sea", "阿拉伯海")}</h2>
+                <p className="mt-4 max-w-[30ch] text-[19px] font-semibold leading-snug text-white">{t("Carefully selected, graded and frozen to preserve natural freshness, texture and quality.", "经过精心挑选、分级和冷冻，保留海产品原有的鲜度、口感与品质。")}</p>
               </div>
             </>
           )}
 
           {reduced && (
-            <div className="absolute left-[62%] top-[73%] z-0 h-[42svh] -translate-x-1/2 -translate-y-1/2 md:left-[70%] md:top-[56%] md:h-[70svh]">
+            <div className="still-boat absolute left-1/2 top-[67%] z-0 h-[42svh] -translate-x-1/2 -translate-y-1/2 md:left-[70%] md:top-[56%] md:h-[min(70svh,54vw)]">
               <Vallam className="h-full w-auto" />
             </div>
           )}
@@ -202,9 +200,9 @@ export function BoatHero() {
             <span className="absolute -bottom-2 -left-[7px] h-3 w-3 rounded-[3px] bg-[#A9D2EA]" />
           </div>
           <div
-            ref={boat}
+            data-boat ref={boat}
             aria-hidden="true"
-            className="pointer-events-none fixed left-0 top-0 z-30 h-[42svh] will-change-transform md:h-[74svh]"
+            className="pointer-events-none fixed left-0 top-0 z-30 h-[42svh] will-change-transform md:h-[min(74svh,54vw)]"
             style={{ transform: "translate3d(-200vw, 0, 0)" }}
           >
             <Vallam className="h-full w-auto" />
